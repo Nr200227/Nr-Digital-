@@ -2732,11 +2732,32 @@ window.NR_FIREBASE = {
     const c1Eligible = i => { const p = prodOf(i.id) || {}; return !!(c1SkuOf(i) && i.playerId && !p.needsServer && !p.interna); };
     const c1Line = i => !c1Eligible(i) ? '' : i.c1 && i.c1.ok ? `<p class="mt-1 text-xs text-emerald-300">⚡ Recarga automática enviada (${i.c1.done.map(d => esc(d.status)).join(', ')})</p>`
       : i.c1 && i.c1.error ? `<p class="mt-1 text-xs text-rose-300">⚡ Recarga automática con error: ${esc(i.c1.error)}</p>` : `<p class="mt-1 text-xs text-muted">⚡ Se recarga sola al aprobar el pago · SKU ${esc(c1SkuOf(i))}</p>`;
-    function c1Config(forceKey) {
+    // Ventanita propia para pedir datos (los avisos del navegador a veces vienen bloqueados en el teléfono)
+    function c1Ask(title, hint, opts = {}) {
+      return new Promise(resolve => {
+        const ov = document.createElement('div');
+        ov.style.cssText = 'position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.7)';
+        ov.innerHTML = `<form style="width:100%;max-width:420px;border-radius:20px;padding:20px;background:#0b1220;border:1px solid rgba(255,255,255,.12)">
+          <p style="font-weight:600;font-size:16px;margin:0 0 6px">${esc(title)}</p><p class="text-xs text-muted" style="margin:0 0 12px">${esc(hint)}</p>
+          <input class="field font-mono" ${opts.secret ? 'type="password"' : 'type="text" inputmode="url"'} autocapitalize="none" autocomplete="off" placeholder="${esc(opts.ph || '')}" value="${esc(opts.value || '')}" />
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+            <button type="button" data-no class="rounded-xl border border-white/10 px-4 py-2.5 text-sm font-semibold text-neutral-300">Cancelar</button>
+            <button type="submit" class="btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold">Guardar</button></div></form>`;
+        document.body.appendChild(ov);
+        const inp = ov.querySelector('input'); setTimeout(() => inp.focus(), 50);
+        const close = v => { ov.remove(); resolve(v); };
+        ov.querySelector('[data-no]').onclick = () => close(null);
+        ov.querySelector('form').onsubmit = e => { e.preventDefault(); close(inp.value.trim() || null); };
+      });
+    }
+    async function c1Config(forceKey) {
       let url = localStorage.getItem('nrC1Url') || '';
-      if (!url) { url = (prompt('Dirección de tu Worker de Cloudflare (termina en .workers.dev):') || '').trim().replace(/\/+$/, ''); if (!url) return null; if (!/^https?:\/\//.test(url)) url = 'https://' + url; localStorage.setItem('nrC1Url', url); }
+      if (!url) {
+        url = (await c1Ask('Dirección de tu Worker', 'La que sale en Cloudflare, termina en .workers.dev. Se guarda en este equipo.', { ph: 'https://nombre.tu-cuenta.workers.dev' }) || '').replace(/\/+$/, '');
+        if (!url) return null; if (!/^https?:\/\//.test(url)) url = 'https://' + url; localStorage.setItem('nrC1Url', url);
+      }
       let key = forceKey ? '' : (sessionStorage.getItem('nrC1Key') || '');
-      if (!key) { key = (prompt('Escribe tu ADMIN_SECRET para enviar la recarga (se olvida al cerrar el panel):') || '').trim(); if (!key) return null; sessionStorage.setItem('nrC1Key', key); }
+      if (!key) { key = await c1Ask('Tu ADMIN_SECRET', 'La clave que guardaste en Cloudflare. Se olvida al cerrar el panel.', { secret: true }); if (!key) return null; sessionStorage.setItem('nrC1Key', key); }
       return { url, key };
     }
     const c1Busy = new Set();
@@ -2744,7 +2765,7 @@ window.NR_FIREBASE = {
       if (RELEASED.includes(o.status) || c1Busy.has(o.id)) return;
       const todo = o.items.map((i, idx) => ({ i, idx })).filter(({ i }) => c1Eligible(i) && !(i.c1 && i.c1.ok));
       if (!todo.length) return;
-      const cfg = c1Config(retryKey); if (!cfg) return toast('Recarga automática no enviada: falta la dirección del Worker o la clave', 'warn');
+      const cfg = await c1Config(retryKey); if (!cfg) return toast('Recarga automática no enviada: falta la dirección del Worker o la clave', 'warn');
       c1Busy.add(o.id); toast(`⚡ Enviando ${todo.length} recarga${todo.length === 1 ? '' : 's'} a Central One…`);
       let okN = 0, badN = 0, authFail = false;
       for (const { i, idx } of todo) {
