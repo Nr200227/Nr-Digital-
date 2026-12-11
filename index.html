@@ -2116,7 +2116,9 @@ window.NR_FIREBASE = {
     });
     // Las cuentas nuevas (desde que se activó esta función) confirman su correo antes de comprar
     const VERIFY_SINCE = Date.UTC(2026, 10, 7, 4);
-    const needsVerify = () => { if (!CLOUD || !current || current._temp) return false; const au = NRCloud.user(); return !!au && !au.verified && (+current.createdAt || 0) >= VERIFY_SINCE; };
+    // Confirmar el correo para comprar: apagado porque a los clientes no les llegaba el enlace. Para volver a exigirlo, cambia false por true.
+    const VERIFY_REQUIRED = false;
+    const needsVerify = () => { if (!VERIFY_REQUIRED || !CLOUD || !current || current._temp) return false; const au = NRCloud.user(); return !!au && !au.verified && (+current.createdAt || 0) >= VERIFY_SINCE; };
     function renderVerify() {
       const on = needsVerify(), el = $('#verifyBanner');
       el.classList.toggle('hidden', !on); if (!on) return;
