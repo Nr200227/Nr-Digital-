@@ -148,8 +148,18 @@
     .tbl.compact td.wrap { white-space: normal; min-width: 170px; }
     .tbl tbody tr:hover { background: rgba(0,102,255,.06); }
 
+    /* Encabezado en el celular: los interruptores arriba y el buscador completo en una segunda fila (así se ve lo que escribes) */
+    @media (max-width: 639px) {
+      header.glass > div.flex { height: auto; flex-wrap: wrap; padding-top: .5rem; padding-bottom: .5rem; row-gap: .5rem; }
+      #searchWrap { order: 3; flex: 0 0 100%; max-width: none; }
+      #searchResults { background: #0f0f10; backdrop-filter: none; -webkit-backdrop-filter: none; }
+    }
+    @media (max-width: 359px) { #storeToggle > span.sm\:hidden, #closedToggle > span.sm\:hidden { display: none; } }
+    /* Tabla de clientes: el selector de Nivel no se achica y los botones de Acción van en una sola fila */
+    #allClients select[data-vipset] { width: auto; min-width: 10rem; }
+    #allClients td:last-child > div { flex-wrap: nowrap; }
     /* Switch */
-    .switch { position: relative; width: 44px; height: 24px; border-radius: 999px; background: #2a2a2a; transition: background .25s; flex-shrink: 0; }
+    .switch { display: block; position: relative; width: 44px; height: 24px; border-radius: 999px; background: #2a2a2a; transition: background .25s; flex-shrink: 0; }
     .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .25s; }
     .switch.on { background: linear-gradient(135deg,#0066FF,#00C2FF); box-shadow: 0 0 14px rgba(0,102,255,.6); }
     .switch.on::after { transform: translateX(20px); }
@@ -331,20 +341,20 @@
 
       <!-- ---------- B. HEADER ---------- -->
       <header class="glass sticky top-0 z-30 border-x-0 border-t-0">
-        <div class="flex h-16 items-center gap-3 px-4 sm:px-6">
+        <div class="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-6">
           <button id="openSidebar" aria-label="Abrir menú" class="rounded-lg p-2 text-white hover:bg-white/5 lg:hidden"><i data-lucide="menu" class="h-5 w-5"></i></button>
 
           <!-- Búsqueda global -->
-          <div class="relative min-w-0 flex-1 sm:max-w-md">
+          <div id="searchWrap" class="relative min-w-0 flex-1 sm:max-w-md">
             <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"></i>
             <input id="globalSearch" type="search" placeholder="Buscar productos, pedidos, clientes…" autocomplete="off"
                    class="w-full rounded-xl border border-white/10 bg-white/[.03] py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-neutral-500 outline-none transition focus:border-neon" />
             <div id="searchResults" class="glass absolute left-0 right-0 top-full z-40 mt-2 hidden max-h-80 overflow-y-auto rounded-2xl p-2 shadow-glow"></div>
           </div>
 
-          <div class="ml-auto flex items-center gap-2 sm:gap-3">
+          <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
             <!-- Estado de la tienda -->
-            <button id="storeToggle" class="flex items-center gap-1.5 sm:gap-2.5 rounded-xl border border-white/10 px-2.5 py-1.5 transition hover:border-neon/40" aria-pressed="true">
+            <button id="storeToggle" class="flex shrink-0 items-center gap-1.5 sm:gap-2.5 rounded-xl border border-white/10 px-2 sm:px-2.5 py-1.5 transition hover:border-neon/40" aria-pressed="true">
               <span class="text-sm sm:hidden" aria-hidden="true">🛠️</span><span id="storeSwitch" class="switch on"></span>
               <span class="hidden text-left sm:block">
                 <span id="storeLabel" class="block text-xs font-semibold text-emerald-400">Tienda en Línea</span>
@@ -353,7 +363,7 @@
             </button>
 
             <!-- Abierto / Cerrado (horario laboral) -->
-            <button id="closedToggle" class="flex items-center gap-1.5 sm:gap-2.5 rounded-xl border border-white/10 px-2.5 py-1.5 transition hover:border-neon/40" aria-pressed="false" title="Abrir o cerrar la tienda para pedidos">
+            <button id="closedToggle" class="flex shrink-0 items-center gap-1.5 sm:gap-2.5 rounded-xl border border-white/10 px-2 sm:px-2.5 py-1.5 transition hover:border-neon/40" aria-pressed="false" title="Abrir o cerrar la tienda para pedidos">
               <span class="text-sm sm:hidden" aria-hidden="true">🕒</span><span id="closedSwitch" class="switch on"></span>
               <span class="hidden text-left sm:block">
                 <span id="closedLabel" class="block text-xs font-semibold text-emerald-400">Abierto</span>
@@ -951,6 +961,15 @@
         <div data-pfopt="otro">
           <p class="text-xs leading-relaxed text-muted">💻 Para entregar una licencia o cuenta, abre el pedido y toca <b class="text-white">🔑 Enviar datos de acceso al cliente</b>.</p>
         </div>
+      </div>
+
+      <!-- Central One -->
+      <div id="pfCo" class="mt-5 rounded-xl border border-white/10 p-4">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm"><span class="block font-medium">⚡ Central One</span><span class="text-xs text-muted">Elige qué producto de Central One se compra al despachar</span></span>
+          <button type="button" id="pfCoLoad" class="shrink-0 rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">Cargar catálogo</button>
+        </div>
+        <div id="pfCoBody" class="mt-3 space-y-2 text-sm"></div>
       </div>
 
       <!-- Visibilidad -->
@@ -1554,6 +1573,7 @@ window.NR_FIREBASE = {
       has: k => !!SPEC[k],
       ready: k => !!ready[k],
       user: () => user,
+      idToken: async () => (auth && auth.currentUser ? auth.currentUser.getIdToken() : null),
       onAuth: cb => authCbs.push(cb),
       async signIn(email, pass, remember = true) {
         await fb.auth.setPersistence(auth, remember ? fb.auth.browserLocalPersistence : fb.auth.browserSessionPersistence);
@@ -2370,6 +2390,7 @@ window.NR_FIREBASE = {
       $('#pfCat').value = cat;
       $$('#pfTypes [data-pfcat]').forEach(b => b.classList.toggle('on', b.dataset.pfcat === cat));
       $$('[data-pfopt]').forEach(d => d.classList.toggle('hidden', d.dataset.pfopt !== kind));
+      if (typeof renderCoPf === 'function') renderCoPf();
       $('#pfOptTitle').textContent = t.title + ' · ' + cat;
       $('#pfName').placeholder = t.ph; $('#pfDesc').placeholder = t.dph;
       if (AUTO_ICONS.includes($('#pfIcon').value.trim())) $('#pfIcon').value = t.pIcon;
@@ -2524,7 +2545,7 @@ window.NR_FIREBASE = {
             <p data-pkbs="${i}" class="mt-1 text-right text-[10px] text-neon">${pkBs(k.price)}</p></div>
           <button type="button" data-pkdel="${i}" aria-label="Quitar paquete" class="grid h-[38px] place-items-center rounded-lg border border-white/10 text-muted hover:border-rose-500/50 hover:text-rose-300">✕</button>
         </li>`).join('') : '<li class="rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-muted">Sin paquetes: se vende como un solo producto con el precio de arriba.</li>';
-      syncPkPrice();
+      syncPkPrice(); if (typeof renderCoPf === 'function') renderCoPf();
     }
     $('#pkAdd').addEventListener('click', () => { pkDraft.push({ id: null, label: '', price: '' }); renderPk(); const ins = $$('#pkList [data-pkk="label"]'); ins[ins.length - 1].focus(); });
     $('#pkList').addEventListener('input', e => {
@@ -2560,6 +2581,7 @@ window.NR_FIREBASE = {
       setPfType($('#pfCat').value, false);
       pkDraft = p && Array.isArray(p.packages) ? p.packages.map(k => ({ ...k })) : []; renderPk();
       pkIcon = (p && p.pkgIcon) || ''; renderPkIcon();
+      coDraft = (p && p.coId) || ''; renderCoPf();
       $('#pfError').classList.add('hidden');
       openModal('productModal'); setTimeout(() => $('#pfName').focus(), 50);
     }
@@ -2574,7 +2596,7 @@ window.NR_FIREBASE = {
 
     bindForm($('#productForm'), () => {
       const cat0 = $('#pfCat').value;
-      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2) })).filter(k => k.label || k.price > 0) : [];
+      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null })).filter(k => k.label || k.price > 0) : [];
       if (pk.some(k => !k.label || !(k.price > 0))) { $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
       const usedK = new Set(pk.filter(k => k.id).map(k => k.id)); let nk = 1;
       pk.forEach(k => { if (!k.id) { while (usedK.has('K' + nk)) nk++; k.id = 'K' + nk; usedK.add(k.id); } });
@@ -2593,7 +2615,8 @@ window.NR_FIREBASE = {
                      needsServer: pfKind === 'juego' && $('#pfNeedsId').checked && !$('#pfInterna').checked && $('#pfNeedsServer').checked,
                      durationDays: pfKind === 'streaming' ? (Math.max(0, parseInt($('#pfDuration').value, 10) || 0) || 30) : null,
                      giftValue: pfKind === 'gift' ? (Math.max(0, parseFloat($('#pfGift').value) || 0) || +price.toFixed(2) || null) : null,
-                     packages: pk.length ? pk : null, pkgIcon: pfKind === 'juego' && pkIcon ? pkIcon : null };
+                     packages: pk.length ? pk : null, pkgIcon: pfKind === 'juego' && pkIcon ? pkIcon : null,
+                     coId: pfKind !== 'juego' || pk.length ? null : (coDraft || null) };
       if (editingId) {
         Object.assign(products.find(p => p.id === editingId), data);
         toast('Producto actualizado');
@@ -2868,12 +2891,99 @@ window.NR_FIREBASE = {
           return (sv.length ? `<div class="mt-4 rounded-2xl border border-white/10 p-4"><p class="mb-2 text-xs uppercase tracking-widest text-muted">Vencimiento</p>${sv.map(x => `<p class="text-sm">📅 ${esc(x.product)}: ${fmtDay(x.start)} → <b>${fmtDay(x.end)}</b> <span class="ml-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${svState(x).cls}">${svState(x).label}</span></p>`).join('')}<button data-view="vencimientos" data-close="orderModal" class="mt-2 text-xs font-semibold text-neon hover:underline">Editar fechas en Vencimientos →</button></div>` : '')
             + (rs.length ? `<div class="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4"><p class="mb-2 text-xs uppercase tracking-widest text-amber-300">⚠️ Reportes del cliente</p>${rs.map(r => `<div class="border-t border-white/5 py-2 first:border-0 first:pt-0"><p class="text-sm font-semibold">${esc(r.problem)} <span class="font-normal text-muted">· ${esc(r.product)}</span></p>${r.details ? `<p class="text-xs text-neutral-300">${esc(r.details)}</p>` : ''}<p class="text-[11px] text-muted">${fmtDate(r.date)}</p></div>`).join('')}</div>` : '');
         })()}
+        <div id="omCo"></div>
         ${qrHTML(o)}
         ${actions.length ? `<div class="mt-6 flex flex-wrap gap-2">${actions.join('')}</div>` : ''}`;
-      openModal('orderModal'); icons();
+      openModal('orderModal'); icons(); coOrderBox(o);
       const capImg = $('#omBody [data-capload]');
       if (capImg) getCapture(capImg.dataset.capload).then(src => { if (src) { capImg.src = src; const l = $('#omBody [data-caploading]'); if (l) l.remove(); } else { const l = $('#omBody [data-caploading]'); if (l) l.textContent = 'No se encontró el capture.'; } });
     }
+
+    /* ---------- Central One (despacho automático por el Worker) ---------- */
+    const CO_WORKER = 'https://nrdigital-api.ner200227ga.workers.dev';
+    var coCat = null, coDraft = '', coBal = null;
+    async function coApi(method, path, body) {
+      const tok = CLOUD && NRCloud.idToken ? await NRCloud.idToken() : null;
+      if (!tok) throw new Error('Entra al panel con tu cuenta de administradora');
+      let res;
+      try { res = await fetch(CO_WORKER + path, { method, headers: { Authorization: 'Bearer ' + tok, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined }); }
+      catch (_) { throw new Error('No pude conectar con el Worker de Central One'); }
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) { const e = new Error(d.message_es || d.message || (d.error && (d.error.message_es || d.error.code)) || d.error || ('Error ' + res.status)); e.data = d; e.status = res.status; throw e; }
+      return d;
+    }
+    async function coLoadCatalog(fresh) {
+      const d = await coApi('GET', '/catalog' + (fresh ? '?fresh=1' : ''));
+      coCat = (d.items || []).filter(x => x.status !== 'inactive');
+      try { coBal = (await coApi('GET', '/balance')).available_balance; } catch (_) {}
+      return coCat;
+    }
+    const coName = id => { const x = coCat && coCat.find(c => c.product_id === id); return x ? `${x.display_name || x.name} · $${(+x.reseller_price).toFixed(2)}` : ''; };
+    function coSelect(attr, val) {
+      if (!coCat) return `<p class="text-xs ${val ? 'text-emerald-300' : 'text-muted'}">${val ? '✓ Vinculado' : 'Sin vincular'}</p>`;
+      const fam = {}; coCat.forEach(c => { (fam[c.product_family_name || c.category || 'Otros'] ||= []).push(c); });
+      return `<select ${attr} class="field py-2 text-xs"><option value="">— No despachar con Central One —</option>${Object.keys(fam).sort().map(f => `<optgroup label="${esc(f)}">${fam[f].map(c => `<option value="${c.product_id}" ${c.product_id === val ? 'selected' : ''}>${esc(c.display_name || c.name)} · $${(+c.reseller_price).toFixed(2)}${c.in_stock ? '' : ' (agotado)'}</option>`).join('')}</optgroup>`).join('')}</select>`;
+    }
+    function renderCoPf() {
+      const box = $('#pfCoBody'); if (!box) return;
+      $('#pfCo').classList.toggle('hidden', pfKind !== 'juego');
+      const bal = coBal != null ? `<p class="text-xs text-muted">Saldo en Central One: <b class="text-white">$${(+coBal).toFixed(2)}</b></p>` : '';
+      if (pfKind === 'juego' && pkDraft.length) {
+        box.innerHTML = bal + pkDraft.map((k, i) => String(k.label || '').trim() ? `<label class="block"><span class="mb-1 block text-xs text-neutral-300">${esc(k.label)}</span>${coSelect(`data-copk="${i}"`, k.coId || '')}</label>` : '').join('');
+      } else box.innerHTML = bal + coSelect('data-copf', coDraft);
+    }
+    $('#pfCoLoad').addEventListener('click', async e => {
+      const b = e.currentTarget; b.disabled = true; b.textContent = 'Cargando…';
+      try { await coLoadCatalog(true); renderCoPf(); b.textContent = 'Actualizar'; }
+      catch (er) { toast(er.message, 'err'); b.textContent = 'Cargar catálogo'; }
+      b.disabled = false;
+    });
+    $('#pfCoBody').addEventListener('change', e => {
+      const a = e.target.closest('[data-copk]'); if (a) pkDraft[+a.dataset.copk].coId = a.value || null;
+      if (e.target.closest('[data-copf]')) coDraft = e.target.value;
+    });
+
+    const CO_ST = { created: 'Creado', confirmed: 'Confirmado (en cola)', processing: 'En proceso', completed: 'Entregado ✓', partially_completed: 'Entregado en parte', failed: 'Falló', cancelled: 'Cancelado' };
+    const coLinked = o => (o.items || []).some(i => { const p = prodOf(i.id); if (!p) return false; const k = String(i.id).split('~')[1]; const pk = k && (p.packages || []).find(x => x.id === k); return !!(pk ? pk.coId : p.coId); });
+    function coOrderBox(o, note) {
+      const box = $('#omCo'); if (!box) return;
+      if (!coLinked(o) && !(o.co && o.co.id)) { box.innerHTML = ''; return; }
+      const paid = ['Pagado', 'Procesando'].includes(o.status), c = o.co;
+      const st = c ? (CO_ST[c.status] || c.status) : '';
+      box.innerHTML = `<div class="mt-4 rounded-2xl border border-neon/30 bg-neon/5 p-4 text-sm">
+        <p class="mb-2 text-xs uppercase tracking-widest text-neon">⚡ Central One</p>
+        ${c && c.id ? `<p>Pedido <span class="font-mono">${esc(c.ref || c.id)}</span> · <b>${esc(st)}</b>${c.total ? ` · $${(+c.total).toFixed(2)}` : ''}</p>${c.fail ? `<p class="mt-1 text-rose-300">${esc(c.fail)}</p>` : ''}
+          <div class="mt-3 flex flex-wrap gap-2"><button data-corefresh="${esc(o.id)}" class="rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">🔄 Ver estado</button>
+          ${c.status === 'failed' && paid ? `<button data-codispatch="${esc(o.id)}" data-retry="1" class="rounded-lg border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-300">Reintentar</button>` : ''}</div>`
+        : paid ? `<p class="text-muted">El pago está aprobado. Al despachar se compra en Central One con tu saldo.</p><button data-codispatch="${esc(o.id)}" class="btn-primary mt-3 rounded-lg px-4 py-2 text-xs font-semibold">⚡ Despachar con Central One</button>`
+        : `<p class="text-muted">Se podrá despachar cuando apruebes el pago.</p>`}
+        ${note ? `<p class="mt-2 text-xs ${note.err ? 'text-rose-300' : 'text-emerald-300'}">${esc(note.t)}</p>` : ''}</div>`;
+    }
+    document.addEventListener('click', async e => {
+      const d = e.target.closest('[data-codispatch]'), r = e.target.closest('[data-corefresh]');
+      if (!d && !r) return;
+      const o = orders.find(x => x.id === (d || r).dataset.codispatch || x.id === (d || r).dataset.corefresh); if (!o) return;
+      const btn = d || r; btn.disabled = true;
+      try {
+        if (d) {
+          if (!confirm(`¿Despachar el pedido ${o.id} con Central One?\n\nSe descuenta de tu saldo real en Central One.`)) { btn.disabled = false; return; }
+          const retry = d.dataset.retry ? ((o.co && o.co.attempt) || 0) + 1 : 0;
+          btn.textContent = 'Enviando…';
+          const res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry });
+          o.co = { ...res.co, attempt: retry }; saveOrders();
+          const extra = res.skipped && res.skipped.length ? ` (${res.skipped.length} producto(s) sin vincular: entrégalos a mano)` : '';
+          if (o.status === 'Pagado') setOrderStatus(o, 'Procesando');
+          coOrderBox(o, { t: 'Enviado a Central One' + extra });
+        } else {
+          btn.textContent = 'Consultando…';
+          const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
+          const failLine = (co.items || []).find(i => i.failure);
+          o.co = { ...o.co, status: co.status, fail: failLine ? (failLine.failure.message_es || failLine.failure.message) : null }; saveOrders();
+          coOrderBox(o, { t: 'Actualizado' });
+          if (co.status === 'completed' && o.status !== 'Completado' && confirm('Central One ya entregó la recarga. ¿Marco el pedido como Completado?')) setOrderStatus(o, 'Completado');
+        }
+      } catch (er) { coOrderBox(o, { t: er.message, err: true }); toast(er.message, 'err'); }
+    });
     const capCache = {};
     async function getCapture(id) {
       if (capCache[id]) return capCache[id];
