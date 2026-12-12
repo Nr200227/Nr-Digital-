@@ -894,6 +894,7 @@
         <span class="mx-auto block h-1.5 w-12 rounded-full bg-white/20 sm:hidden"></span>
         <h4 class="mt-3 font-display text-lg font-bold">Seleccionar paquete</h4>
       </div>
+      <div id="gmTabs" class="px-4 pb-3"></div>
       <ul id="gmList" class="flex-1 space-y-2.5 overflow-y-auto px-4 pb-3"></ul>
       <div class="border-t border-white/10 p-4"><button type="button" id="pkgConfirm" class="btn-primary w-full rounded-xl py-3.5 font-semibold">Confirmar</button></div>
     </div>
@@ -1652,6 +1653,15 @@ window.NR_FIREBASE = {
     // Paquetes (ej. 100 / 310 / 520 diamantes): cada paquete es un "producto virtual" con id PADRE~PAQUETE
     const baseId = id => String(id).split('~')[0];
     const pkgsOf = p => (Array.isArray(p.packages) ? p.packages : []).filter(k => k && k.label && +k.price > 0);
+    // Grupo de cada paquete (pestañas): el mismo criterio que usa el panel
+    function pkgGroupOf(k) {
+      if (k.group) return k.group;
+      const t = String(k.label || '').toLowerCase();
+      if (/pase de nivel|level ?up|subida de nivel/.test(t)) return 'Pase de Nivel';
+      if (/tarjeta|semanal|mensual|membres|\bpase\b|\bpass\b|weekly|monthly|booyah/.test(t)) return 'Tarjetas y Pases';
+      if (/diamant|diamond/.test(t)) return 'Diamantes';
+      return 'Recargas';
+    }
     /* ---------- Oferta general (se prende desde el panel) ---------- */
     // Precio rebajado = precio × (1 − %). Nunca aplica a gift cards. Puede ser para toda la tienda o solo algunas categorías.
     function saleNow() {
@@ -1699,7 +1709,7 @@ window.NR_FIREBASE = {
       if (any) Object.assign(base, { price: adj(p.price), old: +p.price, priceBs: adjBs(p.priceBs), tag: off ? (ef === mine ? `🎁 -${+ef.pct}% para ti` : `🔥 -${+ef.pct}%`) : `${vp.emoji} VIP -${vp.pct}%`, ownSale: off && ef === own ? { pct: +own.pct, until: +own.until || 0 } : null, myDeal: off && ef === mine ? { pct: +mine.pct, until: +mine.until || 0 } : null });
       const ks = pkgsOf(p);
       if (!ks.length) return [base];
-      const vars = ks.map(k => ({ ...base, id: p.id + '~' + k.id, title: `${p.name} · ${k.label}`, pkgLabel: k.label, price: any ? adj(k.price) : +k.price, priceBs: any ? adjBs(k.priceBs) : (+k.priceBs > 0 ? +k.priceBs : null), old: any ? +k.price : null, variant: true, parentId: p.id }));
+      const vars = ks.map(k => ({ ...base, id: p.id + '~' + k.id, title: `${p.name} · ${k.label}`, pkgLabel: k.label, pkgGroup: pkgGroupOf(k), price: any ? adj(k.price) : +k.price, priceBs: any ? adjBs(k.priceBs) : (+k.priceBs > 0 ? +k.priceBs : null), old: any ? +k.price : null, variant: true, parentId: p.id }));
       return [{ ...base, price: Math.min(...vars.map(v => v.price)), priceBs: null, old: any ? Math.min(...vars.map(v => v.old)) : null, hasPkgs: true, pkgs: vars }, ...vars];
     }); };
     const SHOWN = () => PRODUCTS.filter(p => !p.variant);   // lo que se ve en el catálogo (sin los paquetes sueltos)
@@ -2116,9 +2126,7 @@ window.NR_FIREBASE = {
     });
     // Las cuentas nuevas (desde que se activó esta función) confirman su correo antes de comprar
     const VERIFY_SINCE = Date.UTC(2026, 10, 7, 4);
-    // Confirmar el correo para comprar: apagado porque a los clientes no les llegaba el enlace. Para volver a exigirlo, cambia false por true.
-    const VERIFY_REQUIRED = false;
-    const needsVerify = () => { if (!VERIFY_REQUIRED || !CLOUD || !current || current._temp) return false; const au = NRCloud.user(); return !!au && !au.verified && (+current.createdAt || 0) >= VERIFY_SINCE; };
+    const needsVerify = () => { if (!CLOUD || !current || current._temp) return false; const au = NRCloud.user(); return !!au && !au.verified && (+current.createdAt || 0) >= VERIFY_SINCE; };
     function renderVerify() {
       const on = needsVerify(), el = $('#verifyBanner');
       el.classList.toggle('hidden', !on); if (!on) return;
@@ -2430,7 +2438,12 @@ const GAME_INFO = [
       $('#gmLCuenta').classList.toggle('hidden', game.lmode !== 'cuenta'); $('#gmLGift').classList.toggle('hidden', game.lmode !== 'gift');
       $('#gmBuy').disabled = false;
       $('#gmBuy').textContent = soldOut ? (waitAsked(p.id) ? '✓ Te avisaremos cuando haya' : '🔔 Avísame cuando haya') : 'Comprar ahora';
-      $('#gmList').innerHTML = p.pkgs.map(v => {
+      const groups = [...new Set(p.pkgs.map(v => v.pkgGroup || 'Recargas'))];
+      if (!groups.includes(game.tab)) game.tab = (k && k.pkgGroup) || groups[0];
+      const shown = groups.length > 1 ? p.pkgs.filter(v => (v.pkgGroup || 'Recargas') === game.tab) : p.pkgs;
+      $('#gmTabs').innerHTML = groups.length > 1 ? `<div class="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 p-1">${groups.map(g => `<button type="button" data-pktab="${esc(g)}" class="shrink-0 rounded-xl px-3 py-2 text-[13px] font-semibold transition ${g === game.tab ? 'bg-neon/15 text-neon' : 'text-neutral-300'}">${esc(g)}</button>`).join('')}</div>` : '';
+      $('#gmTabs').classList.toggle('hidden', groups.length < 2);
+      $('#gmList').innerHTML = shown.map(v => {
         const on = v.id === game.pkg, b = unitBs(v);
         return `<li><button type="button" data-pkg="${esc(v.id)}" class="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${on ? 'border-neon bg-neon/10 shadow-glow' : 'border-white/10 bg-white/[.03] hover:border-neon/40'}">
           <span class="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-neon-blue/10 text-2xl">${pkgIconHTML(p)}</span>
@@ -2452,7 +2465,10 @@ const GAME_INFO = [
     $('#gmUid').addEventListener('input', e => { game.uid = e.target.value.trim(); $('#gmError').classList.add('hidden'); });
     $('#gmHelpBtn').addEventListener('click', () => $('#gmHelp').classList.toggle('hidden'));
     $('#gmPkgBtn').addEventListener('click', () => { renderGame(); openModal('pkgSheet'); });
-    $('#gmList').addEventListener('click', e => { const b = e.target.closest('[data-pkg]'); if (b) { game.pkg = b.dataset.pkg; renderGame(); } });
+    $('#gmTabs').addEventListener('click', e => { const tb = e.target.closest('[data-pktab]'); if (tb) { game.tab = tb.dataset.pktab; renderGame(); $('#gmList').scrollTop = 0; } });
+    $('#gmList').addEventListener('click', e => {
+      const b = e.target.closest('[data-pkg]'); if (b) { game.pkg = b.dataset.pkg; renderGame(); }
+    });
     $('#pkgConfirm').addEventListener('click', () => {
       if (!game.pkg) return toast('Elige un paquete');
       closeModal('pkgSheet'); renderGame(); $('#gmError').classList.add('hidden');

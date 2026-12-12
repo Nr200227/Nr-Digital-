@@ -2537,14 +2537,37 @@ window.NR_FIREBASE = {
       $('#pfPrice').disabled = has;
       if (has) $('#pfPrice').value = Math.min(...ok.map(k => +k.price)).toFixed(2);
     }
+    /* Grupos de paquetes (pestañas en la tienda). Se detectan por el nombre; puedes cambiarlos a mano. */
+    const PKG_GROUPS = ['Diamantes', 'Recargas', 'Tarjetas y Pases', 'Pase de Nivel'];
+    function pkgGroupAuto(label) {
+      const t = String(label || '').toLowerCase();
+      if (/pase de nivel|level ?up|subida de nivel/.test(t)) return 'Pase de Nivel';
+      if (/tarjeta|semanal|mensual|membres|\bpase\b|\bpass\b|weekly|monthly|booyah/.test(t)) return 'Tarjetas y Pases';
+      if (/diamant|diamond/.test(t)) return 'Diamantes';
+      return 'Recargas';
+    }
+    const pkgGroupOf = k => k.group || pkgGroupAuto(k.label);
     function renderPk() {
-      $('#pkList').innerHTML = pkDraft.length ? pkDraft.map((k, i) => `
-        <li class="grid grid-cols-[1fr_96px_38px] items-start gap-2">
-          <input data-pk="${i}" data-pkk="label" value="${esc(k.label || '')}" placeholder="Ej. 100 Diamantes" class="field py-2 text-sm" />
-          <div><input data-pk="${i}" data-pkk="price" value="${k.price === '' || k.price == null ? '' : k.price}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="$0.00" class="field py-2 text-sm" />
-            <p data-pkbs="${i}" class="mt-1 text-right text-[10px] text-neon">${pkBs(k.price)}</p></div>
-          <button type="button" data-pkdel="${i}" aria-label="Quitar paquete" class="grid h-[38px] place-items-center rounded-lg border border-white/10 text-muted hover:border-rose-500/50 hover:text-rose-300">✕</button>
-        </li>`).join('') : '<li class="rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-muted">Sin paquetes: se vende como un solo producto con el precio de arriba.</li>';
+      const named = pkDraft.filter(k => String(k.label || '').trim());
+      const groups = [...new Set(named.map(pkgGroupOf))];
+      $('#pkList').innerHTML = (named.length > 1 ? `<li class="rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
+        + (pkDraft.length ? pkDraft.map((k, i) => {
+        const x = k.coId && coCat ? coCat.find(c => c.product_id === k.coId) : null;
+        const coTxt = x ? `⚡ ${esc((x.display_name || x.name))} · ${esc(x.region || '')}` : k.coId ? '⚡ Vinculado a Central One' : '⚡ Sin Central One';
+        return `<li class="rounded-xl border border-white/10 p-2.5">
+          <div style="display:flex;gap:.5rem;align-items:center">
+            <input data-pk="${i}" data-pkk="label" value="${esc(k.label || '')}" placeholder="Ej. 100 Diamantes" class="field py-2 text-sm" style="flex:1;min-width:0" />
+            <button type="button" data-pkdel="${i}" aria-label="Quitar paquete" class="grid place-items-center rounded-lg border border-white/10 text-muted hover:border-rose-500/50 hover:text-rose-300" style="width:38px;height:38px;flex:none">✕</button>
+          </div>
+          <div style="display:flex;gap:.5rem;align-items:center;margin-top:.4rem">
+            <input data-pk="${i}" data-pkk="price" value="${k.price === '' || k.price == null ? '' : k.price}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Precio $" class="field py-2 text-sm" style="width:7.5rem;flex:none" />
+            <span data-pkbs="${i}" class="text-xs text-neon">${pkBs(k.price)}</span>
+          </div>
+          <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
+            <button type="button" data-pkgrp="${i}" class="rounded-full border border-white/10 px-2.5 py-1 text-neutral-300">🗂️ ${esc(pkgGroupOf(k))}${k.group ? '' : ' <span class="text-muted">(auto)</span>'}</button>
+            <button type="button" data-copick data-copk="${i}" class="min-w-0 max-w-full truncate rounded-full border px-2.5 py-1 ${k.coId ? 'border-neon/40 text-neon' : 'border-white/10 text-muted'}">${coTxt}</button>
+          </div>
+        </li>`; }).join('') : '<li class="rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-muted">Sin paquetes: se vende como un solo producto con el precio de arriba.</li>');
       syncPkPrice(); if (typeof renderCoPf === 'function') renderCoPf();
     }
     $('#pkAdd').addEventListener('click', () => { pkDraft.push({ id: null, label: '', price: '' }); renderPk(); const ins = $$('#pkList [data-pkk="label"]'); ins[ins.length - 1].focus(); });
@@ -2552,9 +2575,23 @@ window.NR_FIREBASE = {
       const t = e.target.closest('[data-pk]'); if (!t) return;
       pkDraft[+t.dataset.pk][t.dataset.pkk] = t.value;
       const bs = $(`[data-pkbs="${t.dataset.pk}"]`); if (bs) bs.textContent = pkBs(pkDraft[+t.dataset.pk].price);
+      const k = pkDraft[+t.dataset.pk], g = $(`[data-pkgrp="${t.dataset.pk}"]`);
+      if (g && t.dataset.pkk === 'label') g.innerHTML = `🗂️ ${esc(pkgGroupOf(k))}${k.group ? '' : ' <span class="text-muted">(auto)</span>'}`;
       syncPkPrice();
     });
-    $('#pkList').addEventListener('click', e => { const d = e.target.closest('[data-pkdel]'); if (d) { pkDraft.splice(+d.dataset.pkdel, 1); renderPk(); } });
+    $('#pkList').addEventListener('click', async e => {
+      const d = e.target.closest('[data-pkdel]'); if (d) { pkDraft.splice(+d.dataset.pkdel, 1); return renderPk(); }
+      const g = e.target.closest('[data-pkgrp]');
+      if (g) { // toca para cambiar: automático → Diamantes → Recargas → Tarjetas y Pases → Pase de Nivel → automático
+        const k = pkDraft[+g.dataset.pkgrp], opts = [null, ...PKG_GROUPS];
+        k.group = opts[(opts.indexOf(k.group || null) + 1) % opts.length]; return renderPk();
+      }
+      const c = e.target.closest('[data-copick]');
+      if (c) {
+        if (!coCat) { try { c.disabled = true; await coLoadCatalog(false); } catch (er) { c.disabled = false; return toast(er.message, 'err'); } }
+        coPicker(c.dataset.copk);
+      }
+    });
 
     $('#pfTypes').addEventListener('click', e => {
       const b = e.target.closest('[data-pfcat]'); if (b) return setPfType(b.dataset.pfcat, true);
@@ -2596,7 +2633,7 @@ window.NR_FIREBASE = {
 
     bindForm($('#productForm'), () => {
       const cat0 = $('#pfCat').value;
-      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null })).filter(k => k.label || k.price > 0) : [];
+      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, group: k.group || null })).filter(k => k.label || k.price > 0) : [];
       if (pk.some(k => !k.label || !(k.price > 0))) { $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
       const usedK = new Set(pk.filter(k => k.id).map(k => k.id)); let nk = 1;
       pk.forEach(k => { if (!k.id) { while (usedK.has('K' + nk)) nk++; k.id = 'K' + nk; usedK.add(k.id); } });
@@ -2935,7 +2972,7 @@ window.NR_FIREBASE = {
         document.body.insertAdjacentHTML('beforeend', `<div id="coPicker" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88);padding:.75rem">
           <div style="display:flex;flex-direction:column;width:100%;max-width:32rem;height:100%;max-height:44rem;overflow:hidden;border-radius:1rem;border:1px solid rgba(255,255,255,.1);background:#111">
             <div class="border-b border-white/10 p-3">
-              <div class="flex items-center gap-2"><input id="coPickQ" type="search" placeholder="Buscar: free fire, mobile legends, brasil…" class="field py-2 text-sm" /><button type="button" id="coPickX" class="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-sm">Cerrar</button></div>
+              <div class="flex items-center gap-2"><input id="coPickQ" type="search" placeholder="Buscar: free fire 100, mobile 86…" class="field py-2 text-sm" /><button type="button" id="coPickX" class="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-sm">Cerrar</button></div>
               <div id="coPickReg" class="mt-2 flex gap-1.5 overflow-x-auto pb-1 text-xs"></div>
             </div>
             <ul id="coPickList" style="flex:1;overflow-y:auto;padding:.5rem"></ul>
@@ -2943,15 +2980,15 @@ window.NR_FIREBASE = {
         m = $('#coPicker');
         $('#coPickQ').addEventListener('input', coPickRender);
         $('#coPickX').addEventListener('click', () => { m.style.display = 'none'; });
-        $('#coPickReg').addEventListener('click', e => { const b = e.target.closest('[data-coreg]'); if (!b) return; m.dataset.reg = b.dataset.coreg; coPickRender(); });
+        $('#coPickReg').addEventListener('click', e => { const b = e.target.closest('[data-coreg]'); if (!b) return; m.dataset.reg = b.dataset.coreg; try { localStorage.setItem('nr_co_reg', b.dataset.coreg); } catch (_) {} coPickRender(); });
         $('#coPickList').addEventListener('click', e => {
           const b = e.target.closest('[data-coid]'); if (!b) return;
           const v = b.dataset.coid;
           if (coPickFor === 'pf') coDraft = v; else pkDraft[+coPickFor].coId = v || null;
-          m.style.display = 'none'; renderCoPf();
+          m.style.display = 'none'; renderPk();
         });
       }
-      m.dataset.reg = '';
+      try { m.dataset.reg = localStorage.getItem('nr_co_reg') || ''; } catch (_) { m.dataset.reg = ''; }
       const nm = ($('#pfName').value || '').trim();
       $('#coPickQ').value = nm.split(/[·(]/)[0].trim();
       m.style.display = 'flex'; coPickRender();
@@ -2960,32 +2997,43 @@ window.NR_FIREBASE = {
     const coNorm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     function coPickRender() {
       const m = $('#coPicker'), words = coNorm($('#coPickQ').value).split(/\s+/).filter(Boolean), reg = m.dataset.reg || '';
-      const hay = c => coNorm([c.display_name, c.name, c.product_family_name, c.region, c.market, c.sku, c.category].join(' '));
-      const byText = coCat.filter(c => words.every(w => hay(c).includes(w)));
+      const hay = c => coNorm([c.display_name, c.name, c.product_family_name, c.region, c.market, c.sku].join(' '));
+      const porId = coCat.filter(c => c.requires_target);           // gift cards / códigos quedan fuera: esos los vendes a mano
+      const byText = porId.filter(c => words.every(w => hay(c).includes(w)));
       const regs = [...new Set(byText.map(c => c.region || '—'))].sort();
-      $('#coPickReg').innerHTML = [['', 'Todas las regiones'], ...regs.map(r => [r, r])].map(([v, t]) => `<button type="button" data-coreg="${esc(v)}" class="shrink-0 rounded-full border px-3 py-1 ${reg === v ? 'border-neon bg-neon/15 text-neon' : 'border-white/10 text-muted'}">${esc(t)}</button>`).join('');
+      $('#coPickReg').innerHTML = [['', 'Todas'], ...regs.map(r => [r, r])].map(([v, t]) => `<button type="button" data-coreg="${esc(v)}" class="shrink-0 rounded-full border px-3 py-1 ${reg === v ? 'border-neon bg-neon/15 text-neon' : 'border-white/10 text-muted'}">${esc(t)}</button>`).join('');
       const list = byText.filter(c => !reg || (c.region || '—') === reg)
-        .sort((a, b) => coNorm(a.product_family_name).localeCompare(coNorm(b.product_family_name)) || (+a.reseller_price - +b.reseller_price));
+        .sort((a, b) => coNorm(a.product_family_name).localeCompare(coNorm(b.product_family_name)) || coNorm(a.region).localeCompare(coNorm(b.region)) || (+a.reseller_price - +b.reseller_price));
       const cur = coPickFor === 'pf' ? coDraft : (pkDraft[+coPickFor] || {}).coId;
-      $('#coPickList').innerHTML = `<li><button type="button" data-coid="" class="mb-1 w-full rounded-xl border border-white/10 px-3 py-2.5 text-left text-xs text-muted">— No despachar con Central One —</button></li>`
-        + list.slice(0, 150).map(c => `<li><button type="button" data-coid="${c.product_id}" class="mb-1 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2.5 text-left ${c.product_id === cur ? 'border-neon bg-neon/10' : 'border-white/10'} " style="${c.in_stock ? '' : 'opacity:.5'}">
-            <span class="min-w-0"><span class="block text-sm font-medium">${esc(c.display_name || c.name)}</span>
-            <span class="mt-0.5 flex flex-wrap gap-1.5 text-[11px]"><span class="rounded-full bg-neon/10 px-2 py-0.5 font-semibold text-neon">🌎 ${esc(coRegion(c))}</span>${c.requires_target ? `<span class="text-muted">pide: ${esc((c.target_fields || []).join(', '))}</span>` : '<span class="text-amber-300">entrega código</span>'}${c.in_stock ? '' : '<span class="text-rose-300">agotado</span>'}</span></span>
-            <span class="shrink-0 text-sm font-semibold">$${(+c.reseller_price).toFixed(2)}</span></button></li>`).join('')
-        + (list.length > 150 ? `<li class="p-3 text-center text-xs text-muted">Hay ${list.length - 150} más: escribe algo para filtrar</li>` : '')
-        + (!list.length ? '<li class="p-6 text-center text-sm text-muted">Nada coincide. Prueba con otra palabra.</li>' : '');
+      const fam = c => c.product_family_name || c.category || 'Otros';
+      const short = c => { const n = c.display_name || c.name, f = fam(c); return n.toLowerCase().startsWith(f.toLowerCase()) ? n.slice(f.length).replace(/^[\s·:\-–]+/, '') || n : n; };
+      let html = '', last = '';
+      list.slice(0, 200).forEach(c => {
+        const g = fam(c) + ' · ' + (c.region || '—');
+        if (g !== last) { html += `<li class="px-1 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-widest text-neon">${esc(fam(c))} <span class="text-muted">· 🌎 ${esc(c.region || '—')}</span></li>`; last = g; }
+        html += `<li><button type="button" data-coid="${c.product_id}" class="mb-1 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-sm ${c.product_id === cur ? 'border-neon bg-neon/10' : 'border-white/10'}" style="${c.in_stock ? '' : 'opacity:.5'}">
+            <span class="min-w-0">${esc(short(c))}${c.in_stock ? '' : ' <span class="text-xs text-rose-300">agotado</span>'}${(c.target_fields || []).some(k => /zone|server/i.test(k)) ? ' <span class="text-[11px] text-amber-300">pide servidor</span>' : ''}</span>
+            <span class="shrink-0 font-semibold">$${(+c.reseller_price).toFixed(2)}</span></button></li>`;
+      });
+      const hidden = coCat.length - porId.length;
+      $('#coPickList').innerHTML = `<li><button type="button" data-coid="" class="mb-1 w-full rounded-xl border border-white/10 px-3 py-2 text-left text-xs text-muted">— No despachar con Central One —</button></li>`
+        + html
+        + (list.length > 200 ? `<li class="p-3 text-center text-xs text-muted">Hay ${list.length - 200} más: escribe algo para filtrar</li>` : '')
+        + (!list.length ? '<li class="p-6 text-center text-sm text-muted">Nada coincide. Prueba con otra palabra o región.</li>' : '')
+        + (hidden ? `<li class="p-3 text-center text-[11px] text-muted">Solo se muestran recargas por ID. Las ${hidden} gift cards y códigos no aparecen porque esas las vendes a mano.</li>` : '');
     }
     function renderCoPf() {
       const box = $('#pfCoBody'); if (!box) return;
       $('#pfCo').classList.toggle('hidden', pfKind !== 'juego');
       const bal = coBal != null ? `<p class="text-xs text-muted">Saldo en Central One: <b class="text-white">$${(+coBal).toFixed(2)}</b></p>` : '';
       if (pfKind === 'juego' && pkDraft.length) {
-        box.innerHTML = bal + pkDraft.map((k, i) => String(k.label || '').trim() ? `<label class="block"><span class="mb-1 block text-xs text-neutral-300">${esc(k.label)}</span>${coSelect(`data-copk="${i}"`, k.coId || '')}</label>` : '').join('');
+        const n = pkDraft.filter(k => k.coId).length;
+        box.innerHTML = bal + `<p class="text-xs text-muted">${n ? `${n} de ${pkDraft.length} paquetes vinculados.` : 'Ningún paquete vinculado.'} Toca "⚡" en cada paquete de arriba para elegir.</p>`;
       } else box.innerHTML = bal + coSelect('data-copf', coDraft);
     }
     $('#pfCoLoad').addEventListener('click', async e => {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Cargando…';
-      try { await coLoadCatalog(true); renderCoPf(); b.textContent = 'Actualizar'; }
+      try { await coLoadCatalog(true); renderPk(); b.textContent = 'Actualizar'; }
       catch (er) { toast(er.message, 'err'); b.textContent = 'Cargar catálogo'; }
       b.disabled = false;
     });
@@ -3005,13 +3053,25 @@ window.NR_FIREBASE = {
       box.innerHTML = `<div class="mt-4 rounded-2xl border border-neon/30 bg-neon/5 p-4 text-sm">
         <p class="mb-2 text-xs uppercase tracking-widest text-neon">⚡ Central One</p>
         ${c && c.id ? `<p>Pedido <span class="font-mono">${esc(c.ref || c.id)}</span> · <b>${esc(st)}</b>${c.total ? ` · $${(+c.total).toFixed(2)}` : ''}</p>${c.fail ? `<p class="mt-1 text-rose-300">${esc(c.fail)}</p>` : ''}
-          <div class="mt-3 flex flex-wrap gap-2"><button data-corefresh="${esc(o.id)}" class="rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">🔄 Ver estado</button>
+          <div class="mt-3 flex flex-wrap gap-2">${['failed', 'cancelled'].includes(c.status) ? `<button data-cofixid="${esc(o.id)}" class="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">✏️ Corregir ID</button>` : ''}<button data-corefresh="${esc(o.id)}" class="rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">🔄 Ver estado</button>
           ${['failed', 'cancelled'].includes(c.status) && paid ? `<button data-codispatch="${esc(o.id)}" data-retry="1" class="rounded-lg border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-300">Reintentar</button>` : ''}</div>`
         : paid ? `<p class="text-muted">El pago está aprobado. Al despachar se compra en Central One con tu saldo.</p><button data-codispatch="${esc(o.id)}" class="btn-primary mt-3 rounded-lg px-4 py-2 text-xs font-semibold">⚡ Despachar con Central One</button>`
         : `<p class="text-muted">Se podrá despachar cuando apruebes el pago.</p>`}
         ${note ? `<p class="mt-2 text-xs ${note.err ? 'text-rose-300' : 'text-emerald-300'}">${esc(note.t)}</p>` : ''}</div>`;
     }
     document.addEventListener('click', async e => {
+      const fx = e.target.closest('[data-cofixid]');
+      if (fx) {
+        const o = orders.find(x => x.id === fx.dataset.cofixid); if (!o) return;
+        let changed = false;
+        for (const it of (o.items || [])) {
+          if (!it.playerId) continue;
+          const v = prompt(`ID correcto para "${it.name}"\n(si lleva servidor, escríbelo así: 123456 · Servidor 7890)`, it.playerId);
+          if (v != null && v.trim() && v.trim() !== it.playerId) { it.playerId = v.trim(); changed = true; }
+        }
+        if (changed) { saveOrders(); try { if (NRCloud.flush) await NRCloud.flush(); } catch (_) {} openOrder(o.id); toast('ID corregido. Ahora toca Reintentar.'); }
+        return;
+      }
       const d = e.target.closest('[data-codispatch]'), r = e.target.closest('[data-corefresh]');
       if (!d && !r) return;
       const o = orders.find(x => x.id === (d || r).dataset.codispatch || x.id === (d || r).dataset.corefresh); if (!o) return;
@@ -3021,7 +3081,8 @@ window.NR_FIREBASE = {
           if (!confirm(`¿Despachar el pedido ${o.id} con Central One?\n\nSe descuenta de tu saldo real en Central One.`)) { btn.disabled = false; return; }
           const retry = d.dataset.retry ? ((o.co && o.co.attempt) || 0) + 1 : 0;
           // El Worker solo despacha pedidos Pagado o Procesando: si estaba En espera, primero vuelve a Procesando
-          if (o.status === 'En espera') { setOrderStatus(o, 'Procesando'); try { if (NRCloud.flush) await NRCloud.flush(); } catch (_) {} await new Promise(r => setTimeout(r, 1500)); }
+          if (o.status === 'En espera') setOrderStatus(o, 'Procesando');
+          try { if (CLOUD && NRCloud.flush) await NRCloud.flush(); } catch (_) {}
           btn.textContent = 'Enviando…';
           const res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry });
           o.co = { ...res.co, attempt: retry }; saveOrders();
