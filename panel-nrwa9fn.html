@@ -941,7 +941,8 @@
       <p class="pf-step mt-6"><span>3</span>Precio y disponibilidad</p>
       <div class="pf-box mt-3 grid grid-cols-2 gap-3">
         <label class="block text-sm"><span id="pfPriceLbl" class="mb-1.5 block text-neutral-300">Precio (USD) *</span><input id="pfPrice" type="number" inputmode="decimal" min="0" step="0.01" class="field" placeholder="0.00" /></label>
-        <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Stock *</span><input id="pfStock" type="number" inputmode="numeric" min="0" step="1" class="field" placeholder="0" /></label>
+        <label id="pfAvailBox" class="hidden block text-sm"><span class="mb-1.5 block text-neutral-300">En la tienda</span><select id="pfAvail" class="field"><option value="">🟢 Disponible</option><option value="soon">🕒 Muy pronto</option><option value="out">🔴 Agotado</option><option value="off">⛔ No disponible</option></select></label>
+        <label id="pfStockBox" class="block text-sm"><span class="mb-1.5 block text-neutral-300">Stock *</span><input id="pfStock" type="number" inputmode="numeric" min="0" step="1" class="field" placeholder="0" /></label>
       </div>
 
       <!-- 4 · Opciones según el tipo -->
@@ -1781,6 +1782,11 @@ window.NR_FIREBASE = {
       const txt = n === 0 ? 'text-rose-400' : n < 20 ? 'text-amber-400' : 'text-white';
       return `<div class="flex items-center gap-3"><span class="w-10 font-semibold ${txt}">${n}</span><span class="h-1.5 w-20 overflow-hidden rounded-full bg-white/10"><span class="block h-full ${color}" style="width:${Math.max(pct, n ? 4 : 0)}%"></span></span></div>`;
     };
+    function gameAvailCell(p) {
+      if (p.avail) return `<span class="text-xs font-semibold" style="color:${p.avail === 'soon' ? '#7dd3fc' : p.avail === 'out' ? '#fda4af' : '#a3a3a3'}">${({ soon: '🕒 Muy pronto', out: '🔴 Agotado', off: '⛔ No disponible' })[p.avail] || ''}</span>`;
+      const ks = p.packages || [], bad = ks.filter(k => k.avail).length;
+      return `<span class="text-xs font-semibold" style="color:#6ee7b7">🟢 Disponible</span>${bad ? `<p class="text-[11px] text-muted">${bad} de ${ks.length} paquetes no disponibles</p>` : ''}`;
+    }
     const fmtDate = t => new Date(t).toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     // Pago ya verificado pero todavía sin entregar: Pagado → Procesando / En espera → Completado
     const PAID_OPEN = ['Pagado', 'Procesando', 'En espera'];
@@ -2287,7 +2293,7 @@ window.NR_FIREBASE = {
         <td class="font-medium">${esc(p.name)}${schedChip(p)}</td>
         <td><span class="rounded-lg bg-white/5 px-2 py-1 text-xs text-neutral-300">${esc(p.cat)}</span></td>
         <td class="font-semibold">${(p.packages || []).length ? `<span class="text-[10px] font-normal text-muted">desde</span> ` : ''}${money(p.price)}${(p.packages || []).length ? `<p class="text-[11px] font-normal text-neon">${p.packages.length} paquetes</p>` : ''}</td>
-        <td>${stockCell(p.stock)}</td>
+        <td>${kindOf(p) === 'juego' ? gameAvailCell(p) : stockCell(p.stock)}</td>
         <td><button data-toggle="${p.id}" title="Cambiar estado">${activeBadge(p.active)}</button></td>
         <td class="text-right">
           <div class="inline-flex gap-1">
@@ -2424,6 +2430,7 @@ window.NR_FIREBASE = {
       $('#pfCat').value = cat;
       $$('#pfTypes [data-pfcat]').forEach(b => b.classList.toggle('on', b.dataset.pfcat === cat));
       $$('[data-pfopt]').forEach(d => d.classList.toggle('hidden', d.dataset.pfopt !== kind));
+      $('#pfStockBox').classList.toggle('hidden', kind === 'juego'); $('#pfAvailBox').classList.toggle('hidden', kind !== 'juego');
       if (typeof renderCoPf === 'function') renderCoPf();
       $('#pfOptTitle').textContent = t.title + ' · ' + cat;
       $('#pfName').placeholder = t.ph; $('#pfDesc').placeholder = t.dph;
@@ -2573,6 +2580,16 @@ window.NR_FIREBASE = {
     }
     /* Grupos de paquetes (pestañas en la tienda). Se detectan por el nombre; puedes cambiarlos a mano. */
     const PKG_GROUPS = ['Diamantes', 'Recargas', 'Tarjetas y Pases', 'Pase de Nivel'];
+    // Disponibilidad de cada paquete en la tienda (los juegos no usan stock)
+    const PK_AV = { '': ['🟢 Disponible', 'border-color:rgba(16,185,129,.4);color:#6ee7b7'], soon: ['🕒 Muy pronto', 'border-color:rgba(56,189,248,.4);color:#7dd3fc'],
+      out: ['🔴 Agotado', 'border-color:rgba(244,63,94,.4);color:#fda4af'], off: ['⛔ No disponible', 'border-color:rgba(255,255,255,.15);color:#a3a3a3'] };
+    const AV_TXT = { soon: 'Muy pronto', out: 'Agotado', off: 'No disponible' };
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-pkav]'); if (!b) return;
+      const k = pkDraft[+b.dataset.pkav]; if (!k) return;
+      const order = ['', 'soon', 'out', 'off'];
+      k.avail = order[(order.indexOf(k.avail || '') + 1) % order.length] || null; renderPk();
+    });
     function pkgGroupAuto(label) {
       const t = String(label || '').toLowerCase();
       if (/pase de nivel|level ?up|subida de nivel/.test(t)) return 'Pase de Nivel';
@@ -2600,6 +2617,7 @@ window.NR_FIREBASE = {
           <p data-pkm="${i}" class="mt-1 text-[11px]">${pkMargin(k)}</p>
           <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
             <button type="button" data-pkgrp="${i}" class="rounded-full border border-white/10 px-2.5 py-1 text-neutral-300">🗂️ ${esc(pkgGroupOf(k))}${k.group ? '' : ' <span class="text-muted">(auto)</span>'}</button>
+            <button type="button" data-pkav="${i}" class="rounded-full border px-2.5 py-1" style="${PK_AV[k.avail || ''][1]}">${PK_AV[k.avail || ''][0]}</button>
             <button type="button" data-copick data-copk="${i}" class="min-w-0 max-w-full truncate rounded-full border px-2.5 py-1 ${k.coId ? 'border-neon/40 text-neon' : 'border-white/10 text-muted'}">${coTxt}</button>
           </div>
         </li>`; }).join('') : '<li class="rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-muted">Sin paquetes: se vende como un solo producto con el precio de arriba.</li>');
@@ -2641,7 +2659,7 @@ window.NR_FIREBASE = {
       $('#pfName').value = p ? p.name : '';
       renderPfTypes(p && p.cat); $('#pfCat').value = p ? p.cat : getCats()[0].name;
       $('#pfPrice').value = p ? p.price : '';
-      $('#pfStock').value = p ? p.stock : '';
+      $('#pfStock').value = p ? p.stock : ''; $('#pfAvail').value = (p && p.avail) || '';
       $('#pfDesc').value = p ? (p.desc || '') : '';
       $('#pfTag').value = p ? (p.tag || '') : '';
       $('#pfDuration').value = p && p.durationDays ? p.durationDays : '';
@@ -2671,18 +2689,18 @@ window.NR_FIREBASE = {
 
     bindForm($('#productForm'), () => {
       const cat0 = $('#pfCat').value;
-      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, coCost: k.coId ? coCostNow(k.coId, k.coCost) : null, group: k.group || null })).filter(k => k.label || k.price > 0) : [];
+      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, coCost: k.coId ? coCostNow(k.coId, k.coCost) : null, group: k.group || null, avail: k.avail || null })).filter(k => k.label || k.price > 0) : [];
       if (pk.some(k => !k.label || !(k.price > 0))) { $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
       const usedK = new Set(pk.filter(k => k.id).map(k => k.id)); let nk = 1;
       pk.forEach(k => { if (!k.id) { while (usedK.has('K' + nk)) nk++; k.id = 'K' + nk; usedK.add(k.id); } });
-      const name = $('#pfName').value.trim(), price = pk.length ? Math.min(...pk.map(k => k.price)) : parseFloat($('#pfPrice').value), stock = parseInt($('#pfStock').value, 10);
+      const name = $('#pfName').value.trim(), price = pk.length ? Math.min(...pk.map(k => k.price)) : parseFloat($('#pfPrice').value), stock = pfKind === 'juego' ? 9999 : parseInt($('#pfStock').value, 10);
       const err = $('#pfError');
       const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
       if (name.length < 3) return fail('El nombre debe tener al menos 3 caracteres.');
       if (isNaN(price) || price < 0) return fail('Ingresa un precio válido.');
       if (isNaN(stock) || stock < 0) return fail('Ingresa un stock válido.');
       const cat = $('#pfCat').value;   // solo se guardan las opciones del tipo elegido
-      const data = { icon: $('#pfIcon').value.trim() || '📦', name, cat, price: +price.toFixed(2), stock, active: $('#pfActive').checked,
+      const data = { icon: $('#pfIcon').value.trim() || '📦', name, cat, price: +price.toFixed(2), stock, avail: pfKind === 'juego' ? ($('#pfAvail').value || null) : null, active: $('#pfActive').checked,
                      desc: $('#pfDesc').value.trim(), tag: $('#pfTag').value.trim() || null, img: pfImg,
                      kind: pfKind,
                      needsId: pfKind === 'juego' && $('#pfNeedsId').checked && !$('#pfInterna').checked,
@@ -2776,7 +2794,7 @@ window.NR_FIREBASE = {
     function applyStock(o) {
       const hold = !RELEASED.includes(o.status), applied = o.stockApplied !== false;
       if (hold === applied) return false;
-      o.items.forEach(i => { const p = prodOf(i.id); if (p) p.stock = Math.max(0, (p.stock || 0) + (hold ? -i.qty : i.qty)); });
+      o.items.forEach(i => { const p = prodOf(i.id); if (p && kindOf(p) !== 'juego') p.stock = Math.max(0, (p.stock || 0) + (hold ? -i.qty : i.qty)); });
       o.stockApplied = hold; return true;
     }
     // Todo lo que cambia un pedido (saldo, stock, gift cards, avisos) se guarda junto: todo o nada
@@ -3019,12 +3037,13 @@ window.NR_FIREBASE = {
       if (!coCat) return null;
       const out = [];
       products.filter(p => kindOf(p) === 'juego').forEach(p => {
-        const units = (p.packages && p.packages.length) ? p.packages.map(k => ({ n: p.name + ' · ' + k.label, id: k.coId, prev: k.coCost, price: +k.price })) : [{ n: p.name, id: p.coId, prev: p.coCost, price: +p.price }];
+        const units = (p.packages && p.packages.length) ? p.packages.map(k => ({ n: p.name + ' · ' + k.label, id: k.coId, prev: k.coCost, price: +k.price, k })) : [{ n: p.name, id: p.coId, prev: p.coCost, price: +p.price, k: p }];
         units.filter(u => u.id).forEach(u => {
           const c = coCat.find(x => x.product_id === u.id);
           if (!c) return out.push({ p, n: u.n, t: 'Ya no está en el catálogo de Central One', bad: true });
           const now = +c.reseller_price;
-          if (!c.in_stock) out.push({ p, n: u.n, t: 'Agotado en Central One. Si alguien lo compra, no se podrá despachar', bad: true });
+          if (!c.in_stock && u.k.avail !== 'out' && u.k.avail !== 'off') out.push({ p, n: u.n, t: 'Agotado en Central One. Si alguien lo compra, no se podrá despachar', bad: true, mark: u.k === p ? '' : (u.k.id || '') });
+          if (c.in_stock && u.k.avail === 'out') out.push({ p, n: u.n, t: 'Central ya tiene stock otra vez, pero en tu tienda sigue como Agotado', bad: false, unmark: u.k === p ? '' : (u.k.id || '') });
           if (u.prev != null && Math.abs(now - u.prev) > 0.004) out.push({ p, n: u.n, t: `Central cambió el precio: antes $${(+u.prev).toFixed(2)}, ahora $${now.toFixed(2)}`, bad: now > u.prev });
           if (u.price > 0 && now >= u.price) out.push({ p, n: u.n, t: `Lo vendes a $${u.price.toFixed(2)} y te cuesta $${now.toFixed(2)}: pierdes plata`, bad: true });
         });
@@ -3066,6 +3085,15 @@ window.NR_FIREBASE = {
       const d = await coApi('GET', '/catalog' + (fresh ? '?fresh=1' : ''));
       coCat = (d.items || []).filter(x => x.status !== 'inactive');
       try { coBalFull = await coApi('GET', '/balance'); coBal = coBalFull.available_balance; coBalPaint(); } catch (_) {}
+      // Primera vez: guarda el precio actual de Central en cada paquete vinculado, para poder avisar cuando cambie
+      if (!STAFF) {
+        let ch = false;
+        products.forEach(p => {
+          (p.packages || []).forEach(k => { if (k.coId && k.coCost == null) { const v = coCostNow(k.coId, null); if (v != null) { k.coCost = v; ch = true; } } });
+          if (p.coId && p.coCost == null) { const v = coCostNow(p.coId, null); if (v != null) { p.coCost = v; ch = true; } }
+        });
+        if (ch) saveProducts();
+      }
       setTimeout(() => { coChangesNote(); if (coViewOpen()) renderCoView(); }, 0);
       return coCat;
     }
@@ -3317,7 +3345,7 @@ window.NR_FIREBASE = {
       if (fresh) { if (!coCat && CLOUD) coLoadCatalog().catch(() => {}); coBalRefresh(); if (coWorkerOk == null) fetch(CO_WORKER + '/health').then(r => r.json()).then(d => { coWorkerOk = !!(d.ok && d.key); renderCoView(); }).catch(() => { coWorkerOk = false; renderCoView(); }); }
       renderCoQuick();
       const ch = coChanges();
-      $('#covChanges').innerHTML = ch && ch.length ? `<div class="kpi rounded-2xl p-4 sm:p-5" style="border:1px solid rgba(251,191,36,.35)"><p class="mb-2 text-xs font-semibold uppercase tracking-widest" style="color:#fcd34d">Avisos de Central One ${ch.length}</p><ul class="space-y-2">${ch.map(x => `<li class="flex items-start justify-between gap-3 text-sm"><span class="min-w-0"><b>${esc(x.n)}</b><span class="block text-xs" style="color:${x.bad ? '#fda4af' : '#6ee7b7'}">${esc(x.t)}</span></span><button type="button" data-edit="${esc(x.p.id)}" class="shrink-0 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">Editar</button></li>`).join('')}</ul><p class="mt-2 text-[11px] text-muted">Al abrir el producto y guardarlo, el aviso de precio se quita.</p></div>`
+      $('#covChanges').innerHTML = ch && ch.length ? `<div class="kpi rounded-2xl p-4 sm:p-5" style="border:1px solid rgba(251,191,36,.35)"><p class="mb-2 text-xs font-semibold uppercase tracking-widest" style="color:#fcd34d">Avisos de Central One ${ch.length}</p><ul class="space-y-2">${ch.map(x => `<li class="flex items-start justify-between gap-3 text-sm"><span class="min-w-0"><b>${esc(x.n)}</b><span class="block text-xs" style="color:${x.bad ? '#fda4af' : '#6ee7b7'}">${esc(x.t)}</span></span><span class="flex shrink-0 flex-col" style="gap:.35rem">${x.mark != null ? `<button type="button" data-coavset="out" data-avp="${esc(x.p.id)}" data-avk="${esc(x.mark)}" class="rounded-lg border px-3 py-1.5 text-xs font-semibold" style="border-color:rgba(244,63,94,.5);color:#fda4af">Marcar agotado</button>` : ''}${x.unmark != null ? `<button type="button" data-coavset="" data-avp="${esc(x.p.id)}" data-avk="${esc(x.unmark)}" class="rounded-lg border px-3 py-1.5 text-xs font-semibold" style="border-color:rgba(16,185,129,.5);color:#6ee7b7">Marcar disponible</button>` : ''}<button type="button" data-edit="${esc(x.p.id)}" class="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">Editar</button></span></li>`).join('')}</ul><p class="mt-2 text-[11px] text-muted">Al abrir el producto y guardarlo, el aviso de precio se quita.</p></div>`
         : (ch ? '' : '');
       const sent = orders.filter(o => o.co && o.co.id).sort((a, b) => (b.co.at || 0) - (a.co.at || 0));
       const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -3439,6 +3467,14 @@ window.NR_FIREBASE = {
         b.textContent = 'Enviando…';
         await coDoDispatch(o, 0);
       } catch (er) { toast(er.message, 'err'); }
+      renderCoView();
+    });
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-coavset]'); if (!b) return;
+      const p = products.find(x => x.id === b.dataset.avp); if (!p) return;
+      const t = b.dataset.avk ? (p.packages || []).find(k => k.id === b.dataset.avk) : p; if (!t) return;
+      t.avail = b.dataset.coavset || null; saveProducts(); renderProducts();
+      toast(t.avail ? `"${t.label || p.name}" quedó como Agotado en la tienda` : `"${t.label || p.name}" vuelve a estar disponible en la tienda`, t.avail ? 'warn' : 'ok');
       renderCoView();
     });
     document.addEventListener('click', e => { const f = e.target.closest('[data-covf]'); if (!f) return; covF = f.dataset.covf; renderCoView(); });
@@ -6265,7 +6301,7 @@ window.NR_FIREBASE = {
     const seenWait = new Set((store.get('waitlist', []) || []).map(w => w.id)), stockSeen = new Set();
     function renderStockBoxes() {
       if (!$('#lowBox')) return;
-      const low = products.filter(x => x.active && !(+x.giftValue > 0) && x.stock != null && +x.stock <= lowN()).sort((a, b) => a.stock - b.stock);
+      const low = products.filter(x => x.active && kindOf(x) !== 'juego' && !(+x.giftValue > 0) && x.stock != null && +x.stock <= lowN()).sort((a, b) => a.stock - b.stock);
       $('#lowBox').innerHTML = `<div class="flex items-center justify-between gap-3"><div><h3 class="font-semibold">📦 Stock bajo</h3><p class="text-xs text-muted">Productos con ${lowN()} o menos unidades</p></div>
         <label class="flex items-center gap-2 text-xs text-muted">Avisar con <input id="lowN" type="number" min="1" step="1" value="${lowN()}" class="field w-16 py-1.5 text-center text-sm" /></label></div>
         <ul class="mt-4 space-y-2">${low.slice(0, 12).map(x => `<li class="flex items-center justify-between gap-3 rounded-xl border border-white/5 px-3 py-2.5 text-sm"><span class="truncate">${esc(x.icon || '')} ${esc(x.name)}</span><span class="shrink-0 rounded-full px-2.5 py-0.5 text-xs font-bold ring-1 ${+x.stock <= 0 ? 'bg-rose-500/15 text-rose-300 ring-rose-500/30' : 'bg-amber-500/15 text-amber-300 ring-amber-500/30'}">${+x.stock <= 0 ? 'Agotado' : x.stock + ' u'}</span></li>`).join('') || '<li class="py-6 text-center text-sm text-muted">✅ Todo tu inventario está bien.</li>'}</ul>`;

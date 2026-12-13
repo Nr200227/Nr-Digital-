@@ -1653,6 +1653,12 @@ window.NR_FIREBASE = {
     // Paquetes (ej. 100 / 310 / 520 diamantes): cada paquete es un "producto virtual" con id PADRE~PAQUETE
     const baseId = id => String(id).split('~')[0];
     const pkgsOf = p => (Array.isArray(p.packages) ? p.packages : []).filter(k => k && k.label && +k.price > 0);
+    // Los juegos no usan stock: cada juego o paquete está Disponible, Muy pronto, Agotado o No disponible
+    const AV_TXT = { soon: 'Muy pronto', out: 'Agotado', off: 'No disponible' };
+    const availOf = x => (x && AV_TXT[x.avail]) ? x.avail : null;
+    const avLabel = p => (p && AV_TXT[p.availTag]) || 'Agotado';
+    const avColor = p => (p && p.availTag === 'soon') ? 'text-sky-300' : 'text-rose-300';
+    const gameOk = (ap, id) => { if (availOf(ap)) return false; const k = String(id).split('~')[1], pk = k && (ap.packages || []).find(x => x.id === k); return !(pk && availOf(pk)); };
     // Grupo de cada paquete (pestañas): el mismo criterio que usa el panel
     function pkgGroupOf(k) {
       if (k.group) return k.group;
@@ -1707,10 +1713,19 @@ window.NR_FIREBASE = {
         raffle: p.raffle || null, giftValue: +p.giftValue > 0 ? +p.giftValue : null, pkgIcon: p.pkgIcon || null, interna: !!p.interna, needsServer: !p.interna && (p.needsServer ?? /mobile\s*legends|mlbb/i.test(p.name || '')),
       };
       if (any) Object.assign(base, { price: adj(p.price), old: +p.price, priceBs: adjBs(p.priceBs), tag: off ? (ef === mine ? `🎁 -${+ef.pct}% para ti` : `🔥 -${+ef.pct}%`) : `${vp.emoji} VIP -${vp.pct}%`, ownSale: off && ef === own ? { pct: +own.pct, until: +own.until || 0 } : null, myDeal: off && ef === mine ? { pct: +mine.pct, until: +mine.until || 0 } : null });
+      if (base.kind === 'juego') { base.availTag = availOf(p); base.stock = base.availTag ? 0 : 9999; }
       const ks = pkgsOf(p);
       if (!ks.length) return [base];
       const vars = ks.map(k => ({ ...base, id: p.id + '~' + k.id, title: `${p.name} · ${k.label}`, pkgLabel: k.label, pkgGroup: pkgGroupOf(k), price: any ? adj(k.price) : +k.price, priceBs: any ? adjBs(k.priceBs) : (+k.priceBs > 0 ? +k.priceBs : null), old: any ? +k.price : null, variant: true, parentId: p.id }));
-      return [{ ...base, price: Math.min(...vars.map(v => v.price)), priceBs: null, old: any ? Math.min(...vars.map(v => v.old)) : null, hasPkgs: true, pkgs: vars }, ...vars];
+      if (base.kind === 'juego') vars.forEach((v, i) => { const t = base.availTag || availOf(ks[i]); v.availTag = t; v.stock = t ? 0 : 9999; });
+      const parent = { ...base, price: Math.min(...vars.map(v => v.price)), priceBs: null, old: any ? Math.min(...vars.map(v => v.old)) : null, hasPkgs: true, pkgs: vars };
+      if (base.kind === 'juego' && !base.availTag && vars.every(v => !(v.stock > 0))) {
+        const cnt = {}; vars.forEach(v => { cnt[v.availTag] = (cnt[v.availTag] || 0) + 1; });
+        parent.availTag = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0]; parent.stock = 0;
+      } else if (base.kind === 'juego' && !base.availTag) {
+        const ok = vars.filter(v => v.stock > 0); parent.price = Math.min(...ok.map(v => v.price)); if (any) parent.old = Math.min(...ok.map(v => v.old));
+      }
+      return [parent, ...vars];
     }); };
     const SHOWN = () => PRODUCTS.filter(p => !p.variant);   // lo que se ve en el catálogo (sin los paquetes sueltos)
     let PRODUCTS = loadCatalog();
@@ -2198,13 +2213,13 @@ window.NR_FIREBASE = {
               ? `<img src="${p.img}" alt="${esc(p.title)}" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">`
               : `<span class="absolute inset-0 grid-bg opacity-70"></span><span class="absolute inset-0 grid place-items-center text-5xl transition-transform duration-500 group-hover:scale-110 sm:text-6xl">${esc(p.icon)}</span>`}
             ${p.tag ? `<span class="absolute left-2 top-2 rounded-full bg-neon-blue px-2 py-0.5 text-[10px] font-bold shadow-glow sm:left-3 sm:top-3 sm:px-2.5 sm:text-[11px]">${esc(p.tag)}</span>` : ''}
-            ${p.stock > 0 ? '' : '<span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-[11px] font-bold text-rose-300">AGOTADO</span>'}
+            ${p.stock > 0 ? '' : `<span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-[11px] font-bold ${avColor(p)}">${avLabel(p).toUpperCase()}</span>`}
           </button>
           <div class="flex flex-1 flex-col p-3 sm:p-4">
             <p class="text-[10px] font-semibold uppercase tracking-widest text-neon sm:text-[11px]">${esc(p.cat)}</p>
             <h3 class="line-clamp-2 mt-1 min-h-[2.5rem] text-sm font-semibold leading-snug sm:text-[15px]">${esc(p.title)}</h3>
             <div class="mt-2 flex-1">${priceBlock(p)}</div>
-            ${p.stock > 0 ? '' : `<button type="button" data-notify="${p.id}" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/10 sm:py-2.5 sm:text-sm">${waitAsked(p.id) ? '✓ Te avisaremos' : '🔔 Avísame'}</button>`}
+            ${p.stock > 0 ? '' : p.kind === 'juego' ? `<span class="mt-3 block w-full rounded-xl border border-white/10 py-2 text-center text-xs font-semibold ${avColor(p)} sm:py-2.5 sm:text-sm">${avLabel(p)}</span>` : `<button type="button" data-notify="${p.id}" class="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-500/40 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/10 sm:py-2.5 sm:text-sm">${waitAsked(p.id) ? '✓ Te avisaremos' : '🔔 Avísame'}</button>`}
             <button data-add="${p.id}" ${p.stock > 0 ? '' : 'disabled'} class="btn-primary mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-40 sm:py-2.5 sm:text-sm${p.stock > 0 ? '' : ' hidden'}">
               <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.5L22 8H6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20.5" r="1.3"/><circle cx="18" cy="20.5" r="1.3"/></svg>
               ${p.stock > 0 ? (p.hasPkgs ? 'Elegir paquete' : 'Agregar') : 'Agotado'}
@@ -2232,7 +2247,7 @@ window.NR_FIREBASE = {
                   ${p.img ? `<img src="${p.img}" alt="" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">`
                           : `<span class="absolute inset-0 grid-bg opacity-70"></span><span class="absolute inset-0 grid place-items-center text-5xl">${esc(p.icon)}</span>`}
                   ${p.tag ? `<span class="absolute left-2 top-2 rounded-full bg-neon-blue px-2 py-0.5 text-[10px] font-bold shadow-glow">${esc(p.tag)}</span>` : ''}
-                  ${p.stock > 0 ? '' : '<span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-[11px] font-bold text-rose-300">AGOTADO</span>'}
+                  ${p.stock > 0 ? '' : `<span class="absolute inset-x-0 bottom-0 bg-black/70 py-1 text-center text-[11px] font-bold ${avColor(p)}">${avLabel(p).toUpperCase()}</span>`}
                 </span>
                 <span class="block border-b-[3px] border-neon px-2 pb-2.5 pt-2.5 text-center">
                   <span class="line-clamp-1 font-display text-[15px] font-bold leading-tight sm:text-base">${esc(p.title)}</span>
@@ -2320,11 +2335,11 @@ window.NR_FIREBASE = {
             <ul class="mt-5 space-y-2 text-sm text-neutral-300">
               <li>⚡ Entrega rápida después de verificar el pago</li>
               ${p.needsId ? '<li>🎮 Necesitarás tu ID de jugador al comprar</li>' : ''}${p.interna ? '<li>🔐 Recarga interna: con tu correo y contraseña o con gift card</li>' : ''}
-              <li>${p.stock > 0 ? `✅ ${p.stock} disponible${p.stock === 1 ? '' : 's'}` : '❌ Agotado por ahora'}</li>
+              <li>${p.kind === 'juego' ? (p.stock > 0 ? '✅ Disponible' : `❌ ${avLabel(p)}`) : p.stock > 0 ? `✅ ${p.stock} disponible${p.stock === 1 ? '' : 's'}` : '❌ Agotado por ahora'}</li>
             </ul>
             <div class="mt-auto pt-6">
               ${p.stock > 0 ? `<button data-add="${p.id}" data-close="productModal" class="btn-primary w-full rounded-xl py-3.5 font-semibold">${p.raffle ? '🎟️ Comprar ticket' : 'Agregar al carrito'}</button>`
-                : `<button type="button" data-notify="${p.id}" class="w-full rounded-xl border border-amber-500/40 py-3.5 font-semibold text-amber-300 transition hover:bg-amber-500/10">${waitAsked(p.id) ? '✓ Te avisaremos cuando llegue' : '🔔 Avísame cuando haya'}</button>`}
+                : p.kind === 'juego' ? `<p class="w-full rounded-xl border border-white/10 py-3.5 text-center font-semibold ${avColor(p)}">${avLabel(p)}</p>` : `<button type="button" data-notify="${p.id}" class="w-full rounded-xl border border-amber-500/40 py-3.5 font-semibold text-amber-300 transition hover:bg-amber-500/10">${waitAsked(p.id) ? '✓ Te avisaremos cuando llegue' : '🔔 Avísame cuando haya'}</button>`}
             </div>
           </div>
         </div>`;
@@ -2436,18 +2451,18 @@ const GAME_INFO = [
       if (game.method && k) renderPay('gm');
       $$('[data-lmode]').forEach(b => { const on = b.dataset.lmode === game.lmode; b.className = 'rounded-xl border px-2 py-3 text-center text-xs font-semibold transition ' + (on ? 'border-neon bg-neon/10 text-white shadow-glow' : 'border-white/10 text-muted hover:border-neon/40 hover:text-white'); });
       $('#gmLCuenta').classList.toggle('hidden', game.lmode !== 'cuenta'); $('#gmLGift').classList.toggle('hidden', game.lmode !== 'gift');
-      $('#gmBuy').disabled = false;
-      $('#gmBuy').textContent = soldOut ? (waitAsked(p.id) ? '✓ Te avisaremos cuando haya' : '🔔 Avísame cuando haya') : 'Comprar ahora';
+      $('#gmBuy').disabled = soldOut && p.kind === 'juego';
+      $('#gmBuy').textContent = soldOut && p.kind === 'juego' ? avLabel(p) : soldOut ? (waitAsked(p.id) ? '✓ Te avisaremos cuando haya' : '🔔 Avísame cuando haya') : 'Comprar ahora';
       const groups = [...new Set(p.pkgs.map(v => v.pkgGroup || 'Recargas'))];
       if (!groups.includes(game.tab)) game.tab = (k && k.pkgGroup) || groups[0];
       const shown = groups.length > 1 ? p.pkgs.filter(v => (v.pkgGroup || 'Recargas') === game.tab) : p.pkgs;
       $('#gmTabs').innerHTML = groups.length > 1 ? `<div class="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 p-1">${groups.map(g => `<button type="button" data-pktab="${esc(g)}" class="shrink-0 rounded-xl px-3 py-2 text-[13px] font-semibold transition ${g === game.tab ? 'bg-neon/15 text-neon' : 'text-neutral-300'}">${esc(g)}</button>`).join('')}</div>` : '';
       $('#gmTabs').classList.toggle('hidden', groups.length < 2);
       $('#gmList').innerHTML = shown.map(v => {
-        const on = v.id === game.pkg, b = unitBs(v);
-        return `<li><button type="button" data-pkg="${esc(v.id)}" class="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${on ? 'border-neon bg-neon/10 shadow-glow' : 'border-white/10 bg-white/[.03] hover:border-neon/40'}">
+        const on = v.id === game.pkg, b = unitBs(v), na = !(v.stock > 0);
+        return `<li><button type="button" data-pkg="${esc(v.id)}" ${na ? 'disabled' : ''} class="flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition ${on && !na ? 'border-neon bg-neon/10 shadow-glow' : 'border-white/10 bg-white/[.03] hover:border-neon/40'}"${na ? ' style="opacity:.5;cursor:not-allowed"' : ''}>
           <span class="relative grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-neon-blue/10 text-2xl">${pkgIconHTML(p)}</span>
-          <span class="min-w-0 flex-1 font-semibold">${esc(v.pkgLabel)}</span>
+          <span class="min-w-0 flex-1 font-semibold">${esc(v.pkgLabel)}${na ? `<span class="block text-[11px] font-semibold ${avColor(v)}">${avLabel(v)}</span>` : ''}</span>
           <span class="text-right">${v.old ? `<span class="block text-[11px] text-neutral-500 line-through">${money(v.old)}</span>` : ''}<span class="block font-display text-base font-bold ${on ? 'text-neon' : 'text-white'}">${money(v.price)}</span>${b != null ? `<span class="block text-[11px] font-medium text-neon">${fmtBs(b)}</span>` : ''}</span>
           <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full border ${on ? 'border-neon bg-neon text-ink' : 'border-white/20'} text-xs font-bold">${on ? '✓' : ''}</span>
         </button></li>`;
@@ -2475,8 +2490,9 @@ const GAME_INFO = [
     });
     function gameBuy() {
       const p = PRODUCTS.find(x => x.id === game.id); if (!p) return false;
-      if (!(p.stock > 0)) { notifyMe(p.id); renderGame(); return false; }
       const err = m => { $('#gmError').textContent = m; $('#gmError').classList.remove('hidden'); return false; };
+      if (!(p.stock > 0) && p.kind === 'juego') return err(`Este juego está ${avLabel(p).toLowerCase()} por ahora.`);
+      if (!(p.stock > 0)) { notifyMe(p.id); renderGame(); return false; }
       { const why = blockedReason(); if (why) return err(why); }
       if (p.needsId && game.uid.length < 3) { $('#gmUid').focus(); return err('Escribe tu ID de jugador.'); }
       if (p.needsId && p.needsServer && !String(game.zone || '').trim()) { $('#gmZone').focus(); return err('Escribe tu ID de servidor.'); }
@@ -2492,6 +2508,7 @@ const GAME_INFO = [
         closeModal('gameModal'); return openAuth('register', 'Regístrate para comprar. Es gratis y toma unos segundos.');
       }
       const k = gmPkg(); if (!k) return err('Selecciona un paquete.');
+      if (!(k.stock > 0)) return err(`El paquete ${k.pkgLabel} está ${avLabel(k).toLowerCase()}. Elige otro.`);
       if (game.method === 'saldo' && (+current.balance || 0) < payAmount.gm()) return err(`No te alcanzan los Ncoins (tienes ${NC(current.balance)}). Elige otro método o compra más Ncoins en tu billetera.`);
       if (p.needsId) playerIds[game.pkg] = p.needsServer ? `${game.uid} · Servidor ${String(game.zone).trim()}` : game.uid;
       if (p.interna) playerLogins[game.pkg] = game.lmode === 'cuenta' ? { mode: 'cuenta', email: game.email, pass: game.pass } : { mode: 'gift' };
@@ -2838,7 +2855,7 @@ const GAME_INFO = [
       const orders = DB.get('orders', []), all = adminProducts();
       for (const i of src.lines) {
         const ap = all.find(x => x.id === baseId(i.id));
-        if (!ap || !ap.active || ap.stock < i.qty) { refreshCatalog(); return err(`Sin stock suficiente: ${ap ? ap.name : 'producto no disponible'}`); }
+        if (!ap || !ap.active || (kindOfP(ap) === 'juego' ? !gameOk(ap, i.id) : ap.stock < i.qty)) { refreshCatalog(); return err(ap && kindOfP(ap) === 'juego' ? `Ese paquete ya no está disponible: ${ap.name}` : `Sin stock suficiente: ${ap ? ap.name : 'producto no disponible'}`); }
       }
       if (method === 'saldo' && !confirmed) {
         const bal = current.balance || 0;
@@ -4242,7 +4259,7 @@ const GAME_INFO = [
       return `<section><div class="mb-3 flex items-end justify-between gap-3"><h2 class="font-display text-xl font-extrabold uppercase leading-none tracking-tight sm:text-2xl" style="color:#ff6b8b">❤️ Tus favoritos</h2></div>
         <div class="flex gap-2.5 overflow-x-auto pb-1">${list.map(p => `<button type="button" data-detail="${esc(p.id)}" class="card shrink-0 overflow-hidden rounded-xl p-2 text-left ${p.stock > 0 ? '' : 'opacity-70'}" style="width:118px">
           <span class="relative grid h-20 w-full place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-neon-blue/15 via-transparent to-neon/10 text-4xl">${p.img ? `<img src="${p.img}" alt="" loading="lazy" class="absolute inset-0 h-full w-full object-cover">` : esc(p.icon)}</span>
-          <span class="mt-1.5 block truncate text-xs font-semibold">${esc(p.title)}</span><span class="block font-display text-sm font-bold text-neon">${p.stock > 0 ? (p.hasPkgs ? 'Desde ' : '') + money(p.price) : 'Agotado'}</span></button>`).join('')}</div></section>`;
+          <span class="mt-1.5 block truncate text-xs font-semibold">${esc(p.title)}</span><span class="block font-display text-sm font-bold text-neon">${p.stock > 0 ? (p.hasPkgs ? 'Desde ' : '') + money(p.price) : avLabel(p)}</span></button>`).join('')}</div></section>`;
     }
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-fav]'); if (b) b.textContent = toggleFav(b.dataset.fav) ? '❤️' : '🤍';
