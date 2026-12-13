@@ -725,6 +725,7 @@
             <div><p class="text-sm text-muted">Recargas automáticas</p><h2 class="font-display text-2xl font-bold sm:text-3xl"><i class="co-ic" aria-hidden="true"></i> Central One</h2></div>
             <button type="button" id="covSync" class="shrink-0 rounded-xl border border-neon/40 px-3 py-2 text-sm font-semibold text-neon hover:bg-neon/10">🔄 Actualizar</button>
           </div>
+          <div id="covQuick"></div>
           <div id="covTop"></div>
           <div id="covAlert"></div>
           <div class="kpi rounded-2xl p-4 sm:p-5">
@@ -3131,15 +3132,8 @@ window.NR_FIREBASE = {
         if (d) {
           if (!confirm(`¿Despachar el pedido ${o.id} con Central One?\n\nSe descuenta de tu saldo real en Central One.`)) { btn.disabled = false; return; }
           const retry = d.dataset.retry ? ((o.co && o.co.attempt) || 0) + 1 : 0;
-          // El Worker solo despacha pedidos Pagado o Procesando: si estaba En espera, primero vuelve a Procesando
-          if (o.status === 'En espera') setOrderStatus(o, 'Procesando');
-          try { if (CLOUD && NRCloud.flush) await NRCloud.flush(); } catch (_) {}
           btn.textContent = 'Enviando…';
-          const res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry });
-          o.co = { ...res.co, attempt: retry }; saveOrders(); setTimeout(coBalRefresh, 1500);
-          const extra = res.skipped && res.skipped.length ? ` (${res.skipped.length} producto(s) sin vincular: entrégalos a mano)` : '';
-          if (o.status === 'Pagado') setOrderStatus(o, 'Procesando');
-          coOrderBox(o, { t: 'Enviado a Central One' + extra });
+          await coDoDispatch(o, retry);
         } else {
           btn.textContent = 'Consultando…';
           const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
@@ -3149,7 +3143,21 @@ window.NR_FIREBASE = {
           if (co.status === 'completed' && o.status !== 'Completado' && confirm('Central One ya entregó la recarga. ¿Marco el pedido como Completado?')) setOrderStatus(o, 'Completado');
         }
       } catch (er) { coOrderBox(o, { t: er.message, err: true }); toast(er.message, 'err'); }
+      btn.disabled = false; if (coViewOpen()) renderCoView();
     });
+    // Compra en Central One (la usan el pedido y el Despacho rápido)
+    async function coDoDispatch(o, retry) {
+      // El Worker solo despacha pedidos Pagado o Procesando: si estaba En espera, primero vuelve a Procesando
+      if (o.status === 'En espera') setOrderStatus(o, 'Procesando');
+      try { if (CLOUD && NRCloud.flush) await NRCloud.flush(); } catch (_) {}
+      const res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry });
+      o.co = { ...res.co, attempt: retry }; saveOrders(); setTimeout(coBalRefresh, 1500);
+      const extra = res.skipped && res.skipped.length ? ` (${res.skipped.length} producto(s) sin vincular: entrégalos a mano)` : '';
+      if (o.status === 'Pagado') setOrderStatus(o, 'Procesando');
+      coOrderBox(o, { t: 'Enviado a Central One' + extra });
+      toast(`Pedido ${o.id} enviado a Central One${extra}`);
+      return res;
+    }
 
     /* Revisión automática: solo pedidos que TÚ ya aprobaste y despachaste (Procesando con pedido de Central One).
        Nunca aprueba pagos ni despacha nada por su cuenta. */
@@ -3194,6 +3202,8 @@ window.NR_FIREBASE = {
     const coViewOpen = () => { const v = $('[data-panel="centralone"]'); return !!(v && !v.classList.contains('hidden')); };
     const coCharged = o => o.co && !['failed', 'cancelled'].includes(o.co.status);
     const coPend = () => orders.filter(o => o.status === 'Pagado' && !(o.co && o.co.id) && coLinked(o));
+    const coToApprove = () => orders.filter(o => o.status === 'Pendiente' && coLinked(o));
+    const coFailedOpen = () => orders.filter(o => o.co && o.co.id && o.status === 'En espera' && ['failed', 'cancelled', 'partially_completed'].includes(o.co.status));
     let covF = 'todos', coWorkerOk = null;
     const coGroup = o => {
       if (!(o.co && o.co.id)) return 'despachar';
@@ -3203,11 +3213,12 @@ window.NR_FIREBASE = {
       return 'procesando';
     };
     function coNavBadge() {
-      const n = coPend().length + orders.filter(o => o.co && o.co.id && coGroup(o) === 'fallo' && o.status === 'En espera').length, b = $('#coNavBadge');
+      const n = coPend().length + coToApprove().length + orders.filter(o => o.co && o.co.id && coGroup(o) === 'fallo' && o.status === 'En espera').length, b = $('#coNavBadge');
       if (b) { b.textContent = n; b.classList.toggle('hidden', !n); }
     }
     function renderCoView(fresh) {
       if (fresh) { coBalRefresh(); if (coWorkerOk == null) fetch(CO_WORKER + '/health').then(r => r.json()).then(d => { coWorkerOk = !!(d.ok && d.key); renderCoView(); }).catch(() => { coWorkerOk = false; renderCoView(); }); }
+      renderCoQuick();
       const sent = orders.filter(o => o.co && o.co.id).sort((a, b) => (b.co.at || 0) - (a.co.at || 0));
       const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
       const sum = (arr, f) => arr.reduce((a, o) => a + (+f(o) || 0), 0);
@@ -3262,6 +3273,47 @@ window.NR_FIREBASE = {
       $('#covWorker').textContent = 'Conexión con el Worker: ' + (coWorkerOk == null ? 'revisando…' : coWorkerOk ? '✅ funcionando' : '❌ no responde o le falta la llave');
       coNavBadge();
     }
+    function renderCoQuick() {
+      const box = $('#covQuick'); if (!box) return;
+      const appr = coToApprove(), ready = coPend(), bad = coFailedOpen();
+      const proc = orders.filter(o => o.co && o.co.id && o.status === 'Procesando' && !CO_FINAL.includes(o.co.status));
+      const pid = o => [...new Set((o.items || []).map(i => i.playerId).filter(Boolean))].join(' / ');
+      const head = (o, right) => `<div class="flex items-start justify-between gap-2"><p class="min-w-0 text-xs"><span class="font-mono font-semibold text-neon">${esc(o.id)}</span> <span class="text-muted">· ${esc(o.client || '')} · ${fmtDate(o.date)}</span></p>${right}</div>
+        <p class="mt-1 text-sm font-semibold">${esc(o.product || '')}</p>${pid(o) ? `<p class="text-xs text-muted">🎮 ${esc(pid(o))}</p>` : ''}`;
+      const amt = o => `<span class="shrink-0 text-right text-sm font-bold">${money(o.amount || 0)}${o.amountBs ? `<span class="block text-[10px] font-normal text-muted">${esc(o.amountBs)}</span>` : ''}</span>`;
+      const btnP = 'rounded-lg px-3 py-2 text-xs font-bold', btnS = 'rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold';
+      const card = (o, body, btns, tone) => `<li class="rounded-xl p-3" style="border:1px solid ${tone}">${head(o, amt(o))}${body}<div class="mt-2 flex flex-wrap" style="gap:.5rem">${btns}</div></li>`;
+      const sec = (t, n, items) => n ? `<div><p class="mb-2 mt-1 text-xs font-semibold uppercase tracking-widest text-muted">${t} <b class="text-white">${n}</b></p><ul class="space-y-2">${items}</ul></div>` : '';
+      const html = [
+        sec('💳 Pagos por revisar', appr.length, appr.map(o => card(o,
+          `<p class="mt-1 text-xs text-muted">${METHODS[o.method] || '—'}${o.ref ? ` · Ref. <span class="select-all font-mono text-white">${esc(o.ref)}</span>` : ''}</p>`,
+          `<button type="button" data-coapprove="${esc(o.id)}" class="btn-primary ${btnP}">✓ Aprobar y despachar</button><button type="button" data-order="${esc(o.id)}" class="${btnS}">Ver pago</button>`,
+          'rgba(251,191,36,.35)')).join('')),
+        sec('<i class="co-ic" aria-hidden="true"></i> Listos para despachar', ready.length, ready.map(o => card(o, '',
+          `<button type="button" data-codispatch="${esc(o.id)}" class="btn-primary ${btnP}"><i class="co-ic" aria-hidden="true"></i> Despachar</button><button type="button" data-order="${esc(o.id)}" class="${btnS}">Ver pedido</button>`,
+          'rgba(0,229,255,.35)')).join('')),
+        sec('⚠️ Fallidos', bad.length, bad.map(o => card(o,
+          o.co.fail ? `<p class="mt-1 text-xs text-rose-300">${esc(o.co.fail)}</p>` : '',
+          `<button type="button" data-codispatch="${esc(o.id)}" data-retry="1" class="${btnS}" style="color:#fcd34d;border-color:rgba(251,191,36,.5)">Reintentar</button><button type="button" data-corefresh="${esc(o.id)}" class="${btnS}">🔄 Ver estado</button><button type="button" data-order="${esc(o.id)}" class="${btnS}">Ver pedido</button>`,
+          'rgba(244,63,94,.35)')).join('')),
+        proc.length ? `<p class="text-xs text-muted">⏳ ${proc.length} pedido(s) recargándose en Central One. Te aviso cuando terminen.</p>` : ''
+      ].filter(Boolean).join('');
+      box.innerHTML = `<div class="kpi space-y-3 rounded-2xl p-4 sm:p-5"><p class="text-xs font-semibold uppercase tracking-widest text-neon">Despacho rápido</p>${html || '<p class="text-sm text-muted">No hay nada pendiente. Cuando entre un pedido de recarga, sale aquí.</p>'}</div>`;
+    }
+    // Aprobar el pago y despachar en un solo toque (solo cuando TÚ lo tocas)
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('[data-coapprove]'); if (!b || b.disabled) return;
+      const o = orders.find(x => x.id === b.dataset.coapprove); if (!o) return;
+      if (!confirm(`¿Ya verificaste el pago de ${o.id} (${money(o.amount || 0)}${o.amountBs ? ' · ' + o.amountBs : ''})?\n\nSe aprueba el pago y se compra la recarga en Central One con tu saldo.`)) return;
+      b.disabled = true; b.textContent = 'Aprobando…';
+      try {
+        setOrderStatus(o, 'Pagado');
+        if (o.status !== 'Pagado') throw new Error('No pude aprobar el pago; ábrelo y apruébalo a mano');
+        b.textContent = 'Enviando…';
+        await coDoDispatch(o, 0);
+      } catch (er) { toast(er.message, 'err'); }
+      renderCoView();
+    });
     document.addEventListener('click', e => { const f = e.target.closest('[data-covf]'); if (!f) return; covF = f.dataset.covf; renderCoView(); });
     document.addEventListener('input', e => { if (e.target.id === 'covQ') renderCoView(); });
     document.addEventListener('click', async e => {
@@ -3285,7 +3337,8 @@ window.NR_FIREBASE = {
     });
     setTimeout(coNavBadge, 3000); setInterval(coNavBadge, 60e3);
     document.addEventListener('click', e => { if (e.target.closest('#coBalChip')) coBalRefresh(true); });
-    setTimeout(coBalRefresh, 2500); setTimeout(() => { if (coBal == null) coBalRefresh(); }, 8000);
+    // Al abrir el panel, la sesión de Firebase tarda unos segundos: reintenta cada 4 s hasta leer el saldo
+    (function coBalBoot(n) { if (coBal != null || n > 45) return; if (!document.hidden) coBalRefresh(); setTimeout(() => coBalBoot(n + 1), n ? 4000 : 1500); })(0);
     setInterval(() => { if (!document.hidden) coBalRefresh(); }, 120e3);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) coBalRefresh(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) coAutoCheck(); });

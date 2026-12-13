@@ -4,7 +4,7 @@
    - Íconos y demás archivos: se muestra la copia guardada al instante y se actualiza por detrás,
      así un ícono nuevo llega solo en la siguiente visita (ya no hay que cambiar la versión).
    - Firebase y las fuentes se guardan en el teléfono: no se vuelven a descargar en cada visita. */
-const CACHE = 'nr-app-v3', LIBS = 'nr-libs-v1';
+const CACHE = 'nr-app-v4', LIBS = 'nr-libs-v1';
 const BASICS = ['./', './index.html', './icon-192.png', './icon-512.png', './panel-icon-192.png', './panel-icon-512.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -34,11 +34,14 @@ self.addEventListener('fetch', e => {
   if (r.mode === 'navigate' || r.destination === 'document') {
     // Solo la tienda usa index.html como respaldo; el panel (u otra página) nunca muestra la tienda por error
     const isStore = /\/(index\.html)?$/.test(u.pathname);
-    const net = fetch(r).then(res => save(CACHE, r, res));
+    // Siempre pregunta a GitHub si hay versión nueva (no usa la copia de 10 minutos del navegador)
+    const net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).catch(() => fetch(r)).then(res => save(CACHE, r, res));
+    // El panel espera más a la señal antes de mostrar la copia guardada, para no abrir una versión vieja
+    const wait = isStore ? 4000 : 12000;
     const old = () => caches.match(r, { ignoreSearch: true }).then(m => m || (isStore ? caches.match('./index.html') : null));
     e.respondWith(new Promise(resolve => {
       let done = false;
-      const t = setTimeout(() => old().then(m => { if (m && !done) { done = true; resolve(m); } }), 4000);
+      const t = setTimeout(() => old().then(m => { if (m && !done) { done = true; resolve(m); } }), wait);
       net.then(res => { if (!done) { done = true; clearTimeout(t); resolve(res); } })
          .catch(() => old().then(m => { if (!done) { done = true; clearTimeout(t); resolve(m || OFFLINE()); } }));
     }));
