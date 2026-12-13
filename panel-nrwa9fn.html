@@ -726,10 +726,11 @@
             <button type="button" id="covSync" class="shrink-0 rounded-xl border border-neon/40 px-3 py-2 text-sm font-semibold text-neon hover:bg-neon/10">🔄 Actualizar</button>
           </div>
           <div id="covQuick"></div>
+          <div id="covChanges"></div>
           <div id="covTop"></div>
           <div id="covAlert"></div>
           <div class="kpi rounded-2xl p-4 sm:p-5">
-            <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">Historial de pedidos</p>
+            <div class="mb-3 flex items-center justify-between gap-2"><p class="text-xs font-semibold uppercase tracking-widest text-muted">Historial de pedidos</p><button type="button" id="covCsv" class="shrink-0 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">📥 Descargar Excel</button></div>
             <div id="covChips" class="mb-3 flex gap-2 overflow-x-auto pb-1 text-xs"></div>
             <input id="covQ" type="search" placeholder="Buscar por pedido, cliente, ID de jugador…" class="field mb-3 py-2 text-sm" />
             <ul id="covList" class="space-y-2"></ul>
@@ -2596,6 +2597,7 @@ window.NR_FIREBASE = {
             <input data-pk="${i}" data-pkk="price" value="${k.price === '' || k.price == null ? '' : k.price}" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Precio $" class="field py-2 text-sm" style="width:7.5rem;flex:none" />
             <span data-pkbs="${i}" class="text-xs text-neon">${pkBs(k.price)}</span>
           </div>
+          <p data-pkm="${i}" class="mt-1 text-[11px]">${pkMargin(k)}</p>
           <div class="mt-1.5 flex flex-wrap gap-1.5 text-[11px]">
             <button type="button" data-pkgrp="${i}" class="rounded-full border border-white/10 px-2.5 py-1 text-neutral-300">🗂️ ${esc(pkgGroupOf(k))}${k.group ? '' : ' <span class="text-muted">(auto)</span>'}</button>
             <button type="button" data-copick data-copk="${i}" class="min-w-0 max-w-full truncate rounded-full border px-2.5 py-1 ${k.coId ? 'border-neon/40 text-neon' : 'border-white/10 text-muted'}">${coTxt}</button>
@@ -2608,6 +2610,7 @@ window.NR_FIREBASE = {
       const t = e.target.closest('[data-pk]'); if (!t) return;
       pkDraft[+t.dataset.pk][t.dataset.pkk] = t.value;
       const bs = $(`[data-pkbs="${t.dataset.pk}"]`); if (bs) bs.textContent = pkBs(pkDraft[+t.dataset.pk].price);
+      const pm = $(`[data-pkm="${t.dataset.pk}"]`); if (pm) pm.innerHTML = pkMargin(pkDraft[+t.dataset.pk]);
       const k = pkDraft[+t.dataset.pk], g = $(`[data-pkgrp="${t.dataset.pk}"]`);
       if (g && t.dataset.pkk === 'label') g.innerHTML = `🗂️ ${esc(pkgGroupOf(k))}${k.group ? '' : ' <span class="text-muted">(auto)</span>'}`;
       syncPkPrice();
@@ -2650,6 +2653,8 @@ window.NR_FIREBASE = {
       $('#pfInterna').checked = !!(p && p.interna); syncIntSwitch();
       setPfType($('#pfCat').value, false);
       pkDraft = p && Array.isArray(p.packages) ? p.packages.map(k => ({ ...k })) : []; renderPk();
+      // Si el juego ya tiene paquetes vinculados, carga el catálogo para mostrar costo y ganancia
+      if (!coCat && CLOUD && ((p && p.coId) || pkDraft.some(k => k.coId))) coLoadCatalog().then(() => { renderPk(); coChangesNote(); }).catch(() => {});
       pkIcon = (p && p.pkgIcon) || ''; renderPkIcon();
       coDraft = (p && p.coId) || ''; renderCoPf();
       $('#pfError').classList.add('hidden');
@@ -2666,7 +2671,7 @@ window.NR_FIREBASE = {
 
     bindForm($('#productForm'), () => {
       const cat0 = $('#pfCat').value;
-      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, group: k.group || null })).filter(k => k.label || k.price > 0) : [];
+      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, coCost: k.coId ? coCostNow(k.coId, k.coCost) : null, group: k.group || null })).filter(k => k.label || k.price > 0) : [];
       if (pk.some(k => !k.label || !(k.price > 0))) { $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
       const usedK = new Set(pk.filter(k => k.id).map(k => k.id)); let nk = 1;
       pk.forEach(k => { if (!k.id) { while (usedK.has('K' + nk)) nk++; k.id = 'K' + nk; usedK.add(k.id); } });
@@ -2686,7 +2691,8 @@ window.NR_FIREBASE = {
                      durationDays: pfKind === 'streaming' ? (Math.max(0, parseInt($('#pfDuration').value, 10) || 0) || 30) : null,
                      giftValue: pfKind === 'gift' ? (Math.max(0, parseFloat($('#pfGift').value) || 0) || +price.toFixed(2) || null) : null,
                      packages: pk.length ? pk : null, pkgIcon: pfKind === 'juego' && pkIcon ? pkIcon : null,
-                     coId: pfKind !== 'juego' || pk.length ? null : (coDraft || null) };
+                     coId: pfKind !== 'juego' || pk.length ? null : (coDraft || null),
+                     coCost: pfKind === 'juego' && !pk.length && coDraft ? coCostNow(coDraft, editingId && (products.find(p => p.id === editingId) || {}).coCost) : null };
       if (editingId) {
         Object.assign(products.find(p => p.id === editingId), data);
         toast('Producto actualizado');
@@ -2808,6 +2814,10 @@ window.NR_FIREBASE = {
       else if (PAID_OPEN.includes(status) || status === 'Completado') { const g = makeGiftCards(o); if (g.length) toast(`🎁 ${g.length} gift card${g.length === 1 ? ' generada' : 's generadas'}: ${g.map(c => c.code).join(', ')}`); }
       if (isOut) voidGiftCards(o);
       if (status === 'Procesando') pushClientNotif(o.userEmail, { icon: '⚙️', title: 'Tu pedido está en proceso', text: `Ya estamos trabajando en tu pedido ${o.id}. Te avisamos apenas esté listo.`, action: { type: 'order', orderId: o.id } });
+      if (status === 'Completado' && o.co && o.co.status === 'completed') {
+        const pid = [...new Set((o.items || []).map(i => i.playerId).filter(Boolean))].join(' / ');
+        pushClientNotif(o.userEmail, { icon: '🎮', title: '¡Tu recarga fue entregada!', text: `${o.product || 'Tu recarga'}${pid ? ' se cargó al ID ' + pid : ' ya está en tu cuenta'}. Entra a tu juego para verla. Pedido ${o.id}.`, action: { type: 'order', orderId: o.id } });
+      }
       if (status === 'En espera') pushClientNotif(o.userEmail, { icon: '⏸️', title: 'Tu pedido está en espera', text: `Tu pedido ${o.id} quedó en espera por un momento. Tu pago está seguro y te avisamos apenas avance.`, action: { type: 'order', orderId: o.id } });
       saveOrders(); saveProducts();
       renderOrders(); renderProducts(); renderKpis(); renderChart(); renderDonut(); renderClients(); renderFinance(); icons();
@@ -2971,7 +2981,62 @@ window.NR_FIREBASE = {
 
     /* ---------- Central One (despacho automático por el Worker) ---------- */
     const CO_WORKER = 'https://nrdigital-api.ner200227ga.workers.dev';
-    var coCat = null, coDraft = '', coBal = null;
+    var coCat = null, coDraft = '', coBal = null, coBalFull = null;
+    const coCostNow = (id, prev) => { const c = id && coCat ? coCat.find(x => x.product_id === id) : null; return c ? +(+c.reseller_price).toFixed(4) : (prev ?? null); };
+    // Costo, ganancia y aviso de agotado de un paquete en el editor
+    function pkMargin(k) {
+      if (!k || !k.coId) return '';
+      const c = coCat ? coCat.find(x => x.product_id === k.coId) : null;
+      if (!c) return coCat ? '<span class="text-rose-300">⚠️ Ese producto ya no está en tu catálogo de Central One</span>' : '<span class="text-muted">Toca "Cargar catálogo" para ver costo y ganancia</span>';
+      const cost = +c.reseller_price, pr = +k.price || 0, g = pr - cost;
+      const col = !pr ? '#a3a3a3' : g <= 0 ? '#fda4af' : g / pr < 0.05 ? '#fcd34d' : '#6ee7b7';
+      return `<span class="text-muted">Costo en Central <b class="text-white">$${cost.toFixed(2)}</b></span>${pr ? ` · <span style="color:${col}">${g <= 0 ? 'Pierdes' : 'Ganas'} <b>$${Math.abs(g).toFixed(2)}</b>${pr && g > 0 ? ' (' + Math.round(g / pr * 100) + '%)' : ''}</span>` : ''}${c.in_stock ? '' : ' · <span class="text-rose-300">agotado en Central</span>'}`;
+    }
+    // Lo que va a costar un pedido en Central One (según el catálogo)
+    function coCostOf(o) {
+      let t = 0, ok = true;
+      (o.items || []).forEach(i => {
+        const p = prodOf(i.id); if (!p) return;
+        const k = String(i.id).split('~')[1], pk = k && (p.packages || []).find(x => x.id === k), id = pk ? pk.coId : p.coId;
+        if (!id) return;
+        const c = coCat && coCat.find(x => x.product_id === id);
+        if (!c) { ok = false; return; }
+        t += (+c.reseller_price || 0) * Math.max(1, parseInt(i.qty, 10) || 1);
+      });
+      return ok ? t : null;
+    }
+    // Antes de comprar: ¿alcanza el saldo?
+    async function coCheckFunds(o) {
+      if (!coCat) { try { await coLoadCatalog(); } catch (_) {} }
+      await coBalRefresh();
+      const cost = coCostOf(o);
+      if (cost != null && coBal != null && cost > +coBal + 1e-9)
+        throw new Error(`No te alcanza el saldo de Central One: este pedido cuesta $${cost.toFixed(2)} y tienes $${(+coBal).toFixed(2)}. Recarga saldo en Central y vuelve a despachar.`);
+      return cost;
+    }
+    // Cambios de precio, agotados y precios por debajo del costo
+    function coChanges() {
+      if (!coCat) return null;
+      const out = [];
+      products.filter(p => kindOf(p) === 'juego').forEach(p => {
+        const units = (p.packages && p.packages.length) ? p.packages.map(k => ({ n: p.name + ' · ' + k.label, id: k.coId, prev: k.coCost, price: +k.price })) : [{ n: p.name, id: p.coId, prev: p.coCost, price: +p.price }];
+        units.filter(u => u.id).forEach(u => {
+          const c = coCat.find(x => x.product_id === u.id);
+          if (!c) return out.push({ p, n: u.n, t: 'Ya no está en el catálogo de Central One', bad: true });
+          const now = +c.reseller_price;
+          if (!c.in_stock) out.push({ p, n: u.n, t: 'Agotado en Central One. Si alguien lo compra, no se podrá despachar', bad: true });
+          if (u.prev != null && Math.abs(now - u.prev) > 0.004) out.push({ p, n: u.n, t: `Central cambió el precio: antes $${(+u.prev).toFixed(2)}, ahora $${now.toFixed(2)}`, bad: now > u.prev });
+          if (u.price > 0 && now >= u.price) out.push({ p, n: u.n, t: `Lo vendes a $${u.price.toFixed(2)} y te cuesta $${now.toFixed(2)}: pierdes plata`, bad: true });
+        });
+      });
+      return out;
+    }
+    let coChangesShown = '';
+    function coChangesNote() {
+      const ch = coChanges(); if (!ch || !ch.length) return;
+      const sig = ch.map(x => x.n + x.t).join('|'); if (sig === coChangesShown) return; coChangesShown = sig;
+      toast(`⚠️ Central One: ${ch.length} aviso(s) de precios o agotados. Míralos en la sección Central One`, 'warn');
+    }
     function coBalPaint(err) {
       const chip = $('#coBalChip'), t = $('#coBalTxt'); if (!chip) return;
       chip.classList.remove('hidden'); chip.style.display = 'flex';
@@ -2983,7 +3048,7 @@ window.NR_FIREBASE = {
     let coBalBusy = false;
     async function coBalRefresh(showToast) {
       if (!CLOUD || coBalBusy) return; coBalBusy = true;
-      try { coBal = (await coApi('GET', '/balance')).available_balance; coBalPaint(); if (showToast) toast('Saldo en Central One: $' + (+coBal).toFixed(2)); }
+      try { coBalFull = await coApi('GET', '/balance'); coBal = coBalFull.available_balance; coBalPaint(); if (showToast) toast('Saldo en Central One: $' + (+coBal).toFixed(2)); }
       catch (e) { coBalPaint(true); if (showToast) toast(e.message || 'No pude leer el saldo', 'err'); }
       finally { coBalBusy = false; }
     }
@@ -3000,7 +3065,8 @@ window.NR_FIREBASE = {
     async function coLoadCatalog(fresh) {
       const d = await coApi('GET', '/catalog' + (fresh ? '?fresh=1' : ''));
       coCat = (d.items || []).filter(x => x.status !== 'inactive');
-      try { coBal = (await coApi('GET', '/balance')).available_balance; coBalPaint(); } catch (_) {}
+      try { coBalFull = await coApi('GET', '/balance'); coBal = coBalFull.available_balance; coBalPaint(); } catch (_) {}
+      setTimeout(() => { coChangesNote(); if (coViewOpen()) renderCoView(); }, 0);
       return coCat;
     }
     const coName = id => { const x = coCat && coCat.find(c => c.product_id === id); return x ? `${x.display_name || x.name} · $${(+x.reseller_price).toFixed(2)}` : ''; };
@@ -3062,7 +3128,7 @@ window.NR_FIREBASE = {
         const g = fam(c) + ' · ' + (c.region || '—');
         if (g !== last) { html += `<li class="px-1 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-widest text-neon">${esc(fam(c))} <span class="text-muted">· 🌎 ${esc(c.region || '—')}</span></li>`; last = g; }
         html += `<li><button type="button" data-coid="${c.product_id}" class="mb-1 flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left text-sm ${c.product_id === cur ? 'border-neon bg-neon/10' : 'border-white/10'}" style="${c.in_stock ? '' : 'opacity:.5'}">
-            <span class="min-w-0">${esc(short(c))}${c.in_stock ? '' : ' <span class="text-xs text-rose-300">agotado</span>'}${(c.target_fields || []).some(k => /zone|server/i.test(k)) ? ' <span class="text-[11px] text-amber-300">pide servidor</span>' : ''}</span>
+            <span class="min-w-0">${esc(short(c))}${c.in_stock ? '' : ' <span class="text-xs text-rose-300">agotado</span>'}${c.in_stock && c.available_stock != null && +c.available_stock <= 20 ? ` <span class="text-[11px] text-amber-300">quedan ${+c.available_stock}</span>` : ''}${(c.target_fields || []).some(k => /zone|server/i.test(k)) ? ' <span class="text-[11px] text-amber-300">pide servidor</span>' : ''}</span>
             <span class="shrink-0 font-semibold">$${(+c.reseller_price).toFixed(2)}</span></button></li>`;
       });
       const hidden = coCat.length - porId.length;
@@ -3097,6 +3163,25 @@ window.NR_FIREBASE = {
 
     const CO_ST = { created: 'Creado', confirmed: 'Confirmado (en cola)', processing: 'En proceso', completed: 'Entregado ✓', partially_completed: 'Entregado en parte', failed: 'Falló', cancelled: 'Cancelado' };
     const coLinked = o => (o.items || []).some(i => { const p = prodOf(i.id); if (!p) return false; const k = String(i.id).split('~')[1]; const pk = k && (p.packages || []).find(x => x.id === k); return !!(pk ? pk.coId : p.coId); });
+    // Junta lo que responde Central sobre un pedido: estado, fallo, qué hacer y reembolso
+    function coMerge(prev, co) {
+      const fl = (co.items || []).find(i => i.failure), f = co.failure || (fl && fl.failure), rf = co.refund || {};
+      return { ...prev, status: co.status || prev.status, checked: Date.now(),
+        fail: f ? (f.message_es || f.message) : null, failCode: f ? f.code || null : null, action: f ? f.action || null : null,
+        refund: rf.refunded ? { amount: +rf.amount || 0, at: rf.refunded_at || null } : (prev.refund || null),
+        total: co.total_sale_amount != null ? co.total_sale_amount : prev.total };
+    }
+    const CO_ACTION = { retry_later: ['Central dice: reintenta más tarde con los mismos datos.', '#fcd34d'],
+      fix_and_retry: ['Central dice: corrige el ID, la región o el servidor y vuelve a intentar.', '#fcd34d'],
+      do_not_retry: ['Central dice: no reintentes este pedido. Entrégalo a mano o reembolsa al cliente.', '#fda4af'],
+      contact_support: ['Central dice: escribe a soporte de Central con el código del pedido.', '#fda4af'] };
+    function coExtraHtml(c) {
+      if (!c) return '';
+      const a = c.action && CO_ACTION[c.action];
+      return (a ? `<p class="mt-1 text-xs" style="color:${a[1]}">${esc(a[0])}</p>` : '')
+        + (c.refund ? `<p class="mt-1 text-xs" style="color:#6ee7b7">💸 Central te devolvió $${(+c.refund.amount).toFixed(2)} a tu saldo${c.refund.at ? ' el ' + esc(fmtDate(Date.parse(c.refund.at))) : ''}.</p>` : '');
+    }
+    const coCanRetry = c => c && ['failed', 'cancelled', 'partially_completed'].includes(c.status) && c.action !== 'do_not_retry';
     function coOrderBox(o, note) {
       const box = $('#omCo'); if (!box) return;
       if (!coLinked(o) && !(o.co && o.co.id)) { box.innerHTML = ''; return; }
@@ -3104,9 +3189,9 @@ window.NR_FIREBASE = {
       const st = c ? (CO_ST[c.status] || c.status) : '';
       box.innerHTML = `<div class="mt-4 rounded-2xl border border-neon/30 bg-neon/5 p-4 text-sm">
         <p class="mb-2 text-xs uppercase tracking-widest text-neon"><i class="co-ic" aria-hidden="true"></i> Central One</p>
-        ${c && c.id ? `<p>Pedido <span class="font-mono">${esc(c.ref || c.id)}</span> · <b>${esc(st)}</b>${c.total ? ` · $${(+c.total).toFixed(2)}` : ''}</p>${c.fail ? `<p class="mt-1 text-rose-300">${esc(c.fail)}</p>` : ''}
+        ${c && c.id ? `<p>Pedido <span class="font-mono">${esc(c.ref || c.id)}</span> · <b>${esc(st)}</b>${c.total ? ` · $${(+c.total).toFixed(2)}` : ''}</p>${c.fail ? `<p class="mt-1 text-rose-300">${esc(c.fail)}</p>` : ''}${coExtraHtml(c)}
           <div class="mt-3 flex flex-wrap gap-2">${['failed', 'cancelled'].includes(c.status) ? `<button data-cofixid="${esc(o.id)}" class="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">✏️ Corregir ID</button>` : ''}<button data-corefresh="${esc(o.id)}" class="rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">🔄 Ver estado</button>
-          ${['failed', 'cancelled'].includes(c.status) && paid ? `<button data-codispatch="${esc(o.id)}" data-retry="1" class="rounded-lg border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-300">Reintentar</button>` : ''}</div>`
+          ${coCanRetry(c) && paid ? `<button data-codispatch="${esc(o.id)}" data-retry="1" class="rounded-lg border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-300">Reintentar</button>` : ''}</div>`
         : paid ? `<p class="text-muted">El pago está aprobado. Al despachar se compra en Central One con tu saldo.</p><button data-codispatch="${esc(o.id)}" class="btn-primary mt-3 rounded-lg px-4 py-2 text-xs font-semibold"><i class="co-ic" aria-hidden="true"></i> Despachar con Central One</button>`
         : `<p class="text-muted">Se podrá despachar cuando apruebes el pago.</p>`}
         ${note ? `<p class="mt-2 text-xs ${note.err ? 'text-rose-300' : 'text-emerald-300'}">${esc(note.t)}</p>` : ''}</div>`;
@@ -3138,7 +3223,7 @@ window.NR_FIREBASE = {
           btn.textContent = 'Consultando…';
           const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
           const failLine = (co.items || []).find(i => i.failure);
-          o.co = { ...o.co, status: co.status, fail: failLine ? (failLine.failure.message_es || failLine.failure.message) : null }; saveOrders();
+          o.co = coMerge(o.co, co); saveOrders();
           coOrderBox(o, { t: 'Actualizado' });
           if (co.status === 'completed' && o.status !== 'Completado' && confirm('Central One ya entregó la recarga. ¿Marco el pedido como Completado?')) setOrderStatus(o, 'Completado');
         }
@@ -3147,10 +3232,22 @@ window.NR_FIREBASE = {
     });
     // Compra en Central One (la usan el pedido y el Despacho rápido)
     async function coDoDispatch(o, retry) {
+      await coCheckFunds(o);
       // El Worker solo despacha pedidos Pagado o Procesando: si estaba En espera, primero vuelve a Procesando
       if (o.status === 'En espera') setOrderStatus(o, 'Procesando');
       try { if (CLOUD && NRCloud.flush) await NRCloud.flush(); } catch (_) {}
-      const res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry });
+      let res;
+      try { res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry }); }
+      catch (er) {
+        const d = er.data || {}, ee = (d.error && typeof d.error === 'object') ? d.error : d;
+        if ((ee.code || d.code || d.error) === 'price_changed') {
+          coLoadCatalog(true).catch(() => {});      // refresca la copia del catálogo para el próximo intento
+          const pc = (ee.price_changes || d.price_changes || [])[0];
+          throw new Error(`Central subió el precio justo ahora${pc ? ` (de $${(+pc.expected_unit_price).toFixed(2)} a $${(+pc.current_unit_price).toFixed(2)})` : ''}. No se cobró nada. Revisa tu precio y vuelve a tocar Despachar.`);
+        }
+        throw er;
+      }
+      (res.price_changes || []).forEach(pc => toast(`Central cambió el precio al comprar: antes $${(+pc.previous_unit_price).toFixed(2)}, ahora $${(+pc.unit_price).toFixed(2)} (${pc.direction === 'up' ? 'subió' : 'bajó'})`, pc.direction === 'up' ? 'warn' : 'ok'));
       o.co = { ...res.co, attempt: retry }; saveOrders(); setTimeout(coBalRefresh, 1500);
       const extra = res.skipped && res.skipped.length ? ` (${res.skipped.length} producto(s) sin vincular: entrégalos a mano)` : '';
       if (o.status === 'Pagado') setOrderStatus(o, 'Procesando');
@@ -3174,7 +3271,7 @@ window.NR_FIREBASE = {
         try {
           const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
           const failLine = (co.items || []).find(i => i.failure);
-          o.co = { ...o.co, status: co.status || o.co.status, checked: Date.now(), fail: failLine ? (failLine.failure.message_es || failLine.failure.message) : null };
+          o.co = coMerge(o.co, co);
           if (co.status === 'completed') {
             setOrderStatus(o, 'Completado');
             ding(); pushNotif('check-circle', `Central One entregó el pedido ${o.id}`);
@@ -3217,8 +3314,11 @@ window.NR_FIREBASE = {
       if (b) { b.textContent = n; b.classList.toggle('hidden', !n); }
     }
     function renderCoView(fresh) {
-      if (fresh) { coBalRefresh(); if (coWorkerOk == null) fetch(CO_WORKER + '/health').then(r => r.json()).then(d => { coWorkerOk = !!(d.ok && d.key); renderCoView(); }).catch(() => { coWorkerOk = false; renderCoView(); }); }
+      if (fresh) { if (!coCat && CLOUD) coLoadCatalog().catch(() => {}); coBalRefresh(); if (coWorkerOk == null) fetch(CO_WORKER + '/health').then(r => r.json()).then(d => { coWorkerOk = !!(d.ok && d.key); renderCoView(); }).catch(() => { coWorkerOk = false; renderCoView(); }); }
       renderCoQuick();
+      const ch = coChanges();
+      $('#covChanges').innerHTML = ch && ch.length ? `<div class="kpi rounded-2xl p-4 sm:p-5" style="border:1px solid rgba(251,191,36,.35)"><p class="mb-2 text-xs font-semibold uppercase tracking-widest" style="color:#fcd34d">Avisos de Central One ${ch.length}</p><ul class="space-y-2">${ch.map(x => `<li class="flex items-start justify-between gap-3 text-sm"><span class="min-w-0"><b>${esc(x.n)}</b><span class="block text-xs" style="color:${x.bad ? '#fda4af' : '#6ee7b7'}">${esc(x.t)}</span></span><button type="button" data-edit="${esc(x.p.id)}" class="shrink-0 rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">Editar</button></li>`).join('')}</ul><p class="mt-2 text-[11px] text-muted">Al abrir el producto y guardarlo, el aviso de precio se quita.</p></div>`
+        : (ch ? '' : '');
       const sent = orders.filter(o => o.co && o.co.id).sort((a, b) => (b.co.at || 0) - (a.co.at || 0));
       const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
       const sum = (arr, f) => arr.reduce((a, o) => a + (+f(o) || 0), 0);
@@ -3229,7 +3329,7 @@ window.NR_FIREBASE = {
       const balCol = v == null ? '' : v < 1 ? 'color:#fda4af' : v < 3 ? 'color:#fcd34d' : 'color:#fff';
       const card = (t, val, sub, st = '') => `<div class="kpi rounded-2xl p-4"><p class="text-xs text-muted">${t}</p><p class="mt-1 font-display text-2xl font-bold" style="${st}">${val}</p>${sub ? `<p class="mt-0.5 text-[11px] text-muted">${sub}</p>` : ''}</div>`;
       $('#covTop').innerHTML = `<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        ${card('Saldo disponible', v == null ? '…' : '$' + v.toFixed(2), v != null && v < 3 ? (v < 1 ? 'Recarga saldo pronto' : 'Saldo bajo') : 'Toca Actualizar para leerlo de nuevo', balCol)}
+        ${card('Saldo disponible', v == null ? '…' : '$' + v.toFixed(2), (coBalFull && +coBalFull.held_balance > 0 ? `Retenido por pedidos en curso: $${(+coBalFull.held_balance).toFixed(2)} · Total $${(+coBalFull.total_balance).toFixed(2)}<br>` : '') + (v != null && v < 3 ? (v < 1 ? 'Recarga saldo pronto' : 'Saldo bajo') : 'Toca Actualizar para leerlo de nuevo'), balCol)}
         ${card('Gastado hoy', money(sum(today, o => o.co.total)), today.length + ' pedido(s)')}
         ${card('Gastado este mes', money(sum(month, o => o.co.total)), month.length + ' pedido(s)')}
         ${card('Ganancia del mes', money(gan), 'Ventas completadas menos costo en Central', gan < 0 ? 'color:#fda4af' : 'color:#6ee7b7')}
@@ -3257,7 +3357,7 @@ window.NR_FIREBASE = {
             ${g != null ? `<span>Ganancia <b style="color:${g < 0 ? '#fda4af' : '#6ee7b7'}">${money(g)}</b></span>` : ''}
             ${c.id ? `<span>Tienda: ${esc(o.status)}</span>` : ''}
           </div>
-          ${c.fail ? `<p class="mt-1 text-[11px] text-rose-300">${esc(c.fail)}</p>` : ''}
+          ${c.fail ? `<p class="mt-1 text-[11px] text-rose-300">${esc(c.fail)}</p>` : ''}${c.id ? coExtraHtml(c) : ''}
           ${c.ref ? `<p class="mt-0.5 font-mono text-[10px] text-muted">${esc(c.ref)}</p>` : ''}
         </button></li>`;
       }).join('') || `<li class="p-6 text-center text-sm text-muted">${covF === 'despachar' ? 'No hay pedidos pagados esperando despacho.' : 'Todavía no hay pedidos aquí.'}</li>`;
@@ -3277,6 +3377,7 @@ window.NR_FIREBASE = {
       const box = $('#covQuick'); if (!box) return;
       const appr = coToApprove(), ready = coPend(), bad = coFailedOpen();
       const proc = orders.filter(o => o.co && o.co.id && o.status === 'Procesando' && !CO_FINAL.includes(o.co.status));
+      const tell = orders.filter(o => o.co && o.co.status === 'completed' && o.status === 'Completado' && !o.co.notified && Date.now() - (o.co.at || 0) < 3 * 86400e3);
       const pid = o => [...new Set((o.items || []).map(i => i.playerId).filter(Boolean))].join(' / ');
       const head = (o, right) => `<div class="flex items-start justify-between gap-2"><p class="min-w-0 text-xs"><span class="font-mono font-semibold text-neon">${esc(o.id)}</span> <span class="text-muted">· ${esc(o.client || '')} · ${fmtDate(o.date)}</span></p>${right}</div>
         <p class="mt-1 text-sm font-semibold">${esc(o.product || '')}</p>${pid(o) ? `<p class="text-xs text-muted">🎮 ${esc(pid(o))}</p>` : ''}`;
@@ -3293,17 +3394,43 @@ window.NR_FIREBASE = {
           `<button type="button" data-codispatch="${esc(o.id)}" class="btn-primary ${btnP}"><i class="co-ic" aria-hidden="true"></i> Despachar</button><button type="button" data-order="${esc(o.id)}" class="${btnS}">Ver pedido</button>`,
           'rgba(0,229,255,.35)')).join('')),
         sec('⚠️ Fallidos', bad.length, bad.map(o => card(o,
-          o.co.fail ? `<p class="mt-1 text-xs text-rose-300">${esc(o.co.fail)}</p>` : '',
-          `<button type="button" data-codispatch="${esc(o.id)}" data-retry="1" class="${btnS}" style="color:#fcd34d;border-color:rgba(251,191,36,.5)">Reintentar</button><button type="button" data-corefresh="${esc(o.id)}" class="${btnS}">🔄 Ver estado</button><button type="button" data-order="${esc(o.id)}" class="${btnS}">Ver pedido</button>`,
+          (o.co.fail ? `<p class="mt-1 text-xs text-rose-300">${esc(o.co.fail)}</p>` : '') + coExtraHtml(o.co),
+          (coCanRetry(o.co) ? `<button type="button" data-codispatch="${esc(o.id)}" data-retry="1" class="${btnS}" style="color:#fcd34d;border-color:rgba(251,191,36,.5)">Reintentar</button>` : '') + `<button type="button" data-corefresh="${esc(o.id)}" class="${btnS}">🔄 Ver estado</button><button type="button" data-order="${esc(o.id)}" class="${btnS}">Ver pedido</button>`,
           'rgba(244,63,94,.35)')).join('')),
+        sec('📲 Avisar al cliente', tell.length, tell.map(o => { const n = waNum(o.phone);
+          return card(o, '<p class="mt-1 text-xs text-emerald-300">Central ya entregó la recarga.</p>',
+            (n ? `<a href="https://wa.me/${n}?text=${encodeURIComponent(coTellMsg(o))}" target="_blank" rel="noopener" data-conotify="${esc(o.id)}" class="btn-primary ${btnP}">Avisar por WhatsApp</a>` : '<span class="self-center text-xs text-muted">Sin teléfono</span>')
+            + `<button type="button" data-conotify="${esc(o.id)}" class="${btnS}">Ya le avisé</button>`, 'rgba(16,185,129,.35)'); }).join('')),
         proc.length ? `<p class="text-xs text-muted">⏳ ${proc.length} pedido(s) recargándose en Central One. Te aviso cuando terminen.</p>` : ''
       ].filter(Boolean).join('');
       box.innerHTML = `<div class="kpi space-y-3 rounded-2xl p-4 sm:p-5"><p class="text-xs font-semibold uppercase tracking-widest text-neon">Despacho rápido</p>${html || '<p class="text-sm text-muted">No hay nada pendiente. Cuando entre un pedido de recarga, sale aquí.</p>'}</div>`;
     }
+    function coTellMsg(o) {
+      const name = String(o.client || '').split(' ')[0], pid = [...new Set((o.items || []).map(i => i.playerId).filter(Boolean))].join(' / ');
+      return `Hola ${name} 👋 Tu recarga de ${o.product || ''} ya fue entregada${pid ? ' al ID ' + pid : ''}. Revisa tu juego y cualquier cosa me escribes. Gracias por comprar en ${getSettings().name || 'NR Digital'}.`;
+    }
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-conotify]'); if (!b) return;
+      const o = orders.find(x => x.id === b.dataset.conotify); if (!o || !o.co) return;
+      o.co = { ...o.co, notified: Date.now() }; saveOrders();
+      setTimeout(renderCoView, 300);
+    });
+    // Descargar el historial de Central One para Excel
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#covCsv')) return;
+      const rows = orders.filter(o => o.co && o.co.id).sort((a, b) => (b.co.at || 0) - (a.co.at || 0)).map(o => {
+        const done = o.co.status === 'completed';
+        return [o.id, o.co.ref || '', fecha(o.co.at || o.date), o.client || '', o.phone || '', o.product || '', [...new Set((o.items || []).map(i => i.playerId).filter(Boolean))].join(' / '),
+          (COV_ST[o.co.status] || [o.co.status])[0], o.status, num(o.co.total), num(o.amount), done ? num((+o.amount || 0) - (+o.co.total || 0)) : '', o.co.fail || ''];
+      });
+      if (!rows.length) return toast('Todavía no hay pedidos despachados con Central One', 'warn');
+      downloadCSV('central-one', ['Pedido', 'Código Central', 'Fecha', 'Cliente', 'Teléfono', 'Producto', 'ID jugador', 'Estado Central', 'Estado tienda', 'Costo USD', 'Venta USD', 'Ganancia USD', 'Motivo del fallo'], rows);
+    });
     // Aprobar el pago y despachar en un solo toque (solo cuando TÚ lo tocas)
     document.addEventListener('click', async e => {
       const b = e.target.closest('[data-coapprove]'); if (!b || b.disabled) return;
       const o = orders.find(x => x.id === b.dataset.coapprove); if (!o) return;
+      try { await coCheckFunds(o); } catch (er) { return toast(er.message, 'err'); }
       if (!confirm(`¿Ya verificaste el pago de ${o.id} (${money(o.amount || 0)}${o.amountBs ? ' · ' + o.amountBs : ''})?\n\nSe aprueba el pago y se compra la recarga en Central One con tu saldo.`)) return;
       b.disabled = true; b.textContent = 'Aprobando…';
       try {
@@ -3326,7 +3453,7 @@ window.NR_FIREBASE = {
         try {
           const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
           const failLine = (co.items || []).find(i => i.failure);
-          o.co = { ...o.co, status: co.status || o.co.status, checked: Date.now(), fail: failLine ? (failLine.failure.message_es || failLine.failure.message) : null }; ch++;
+          o.co = coMerge(o.co, co); ch++;
           if (o.status === 'Procesando' && co.status === 'completed') setOrderStatus(o, 'Completado');
           else if (o.status === 'Procesando' && ['failed', 'cancelled', 'partially_completed'].includes(co.status)) setOrderStatus(o, 'En espera');
         } catch (er) { if (er.status === 401 || er.status === 403) { toast(er.message, 'err'); break; } }
