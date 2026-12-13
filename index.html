@@ -1668,6 +1668,12 @@ window.NR_FIREBASE = {
       if (/diamant|diamond/.test(t)) return 'Diamantes';
       return 'Recargas';
     }
+    // Paquetes que solo tienen números ("200 + 20") van con la moneda del juego, no aparte en "Recargas"
+    function pkgGroupIn(k, list) {
+      const g = pkgGroupOf(k);
+      if (g !== 'Recargas' || k.group) return g;
+      return (list || []).some(x => pkgGroupOf(x) === 'Diamantes') ? 'Diamantes' : g;
+    }
     /* ---------- Oferta general (se prende desde el panel) ---------- */
     // Precio rebajado = precio × (1 − %). Nunca aplica a gift cards. Puede ser para toda la tienda o solo algunas categorías.
     function saleNow() {
@@ -1716,7 +1722,7 @@ window.NR_FIREBASE = {
       if (base.kind === 'juego') { base.availTag = availOf(p); base.stock = base.availTag ? 0 : 9999; }
       const ks = pkgsOf(p);
       if (!ks.length) return [base];
-      const vars = ks.map(k => ({ ...base, id: p.id + '~' + k.id, title: `${p.name} · ${k.label}`, pkgLabel: k.label, pkgGroup: pkgGroupOf(k), price: any ? adj(k.price) : +k.price, priceBs: any ? adjBs(k.priceBs) : (+k.priceBs > 0 ? +k.priceBs : null), old: any ? +k.price : null, variant: true, parentId: p.id }));
+      const vars = ks.map(k => ({ ...base, id: p.id + '~' + k.id, title: `${p.name} · ${k.label}`, pkgLabel: k.label, pkgGroup: pkgGroupIn(k, ks), price: any ? adj(k.price) : +k.price, priceBs: any ? adjBs(k.priceBs) : (+k.priceBs > 0 ? +k.priceBs : null), old: any ? +k.price : null, variant: true, parentId: p.id }));
       if (base.kind === 'juego') vars.forEach((v, i) => { const t = base.availTag || availOf(ks[i]); v.availTag = t; v.stock = t ? 0 : 9999; });
       const parent = { ...base, price: Math.min(...vars.map(v => v.price)), priceBs: null, old: any ? Math.min(...vars.map(v => v.old)) : null, hasPkgs: true, pkgs: vars };
       if (base.kind === 'juego' && !base.availTag && vars.every(v => !(v.stock > 0))) {

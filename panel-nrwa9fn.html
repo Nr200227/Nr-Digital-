@@ -2597,7 +2597,12 @@ window.NR_FIREBASE = {
       if (/diamant|diamond/.test(t)) return 'Diamantes';
       return 'Recargas';
     }
-    const pkgGroupOf = k => k.group || pkgGroupAuto(k.label);
+    // Paquetes que solo tienen números ("200 + 20") van con la moneda del juego, no aparte en "Recargas"
+    const pkgGroupOf = k => {
+      const g = k.group || pkgGroupAuto(k.label);
+      if (g !== 'Recargas' || k.group) return g;
+      return pkDraft.some(x => (x.group || pkgGroupAuto(x.label)) === 'Diamantes') ? 'Diamantes' : g;
+    };
     function renderPk() {
       const named = pkDraft.filter(k => String(k.label || '').trim());
       const groups = [...new Set(named.map(pkgGroupOf))];
