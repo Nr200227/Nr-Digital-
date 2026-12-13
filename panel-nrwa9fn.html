@@ -151,13 +151,18 @@
     /* Encabezado en el celular: los interruptores arriba y el buscador completo en una segunda fila (así se ve lo que escribes) */
     @media (max-width: 639px) {
       header.glass > div.flex { height: auto; flex-wrap: wrap; padding-top: .5rem; padding-bottom: .5rem; row-gap: .5rem; }
-      #searchWrap { order: 3; flex: 0 0 100%; max-width: none; }
+      #searchWrap { order: 3; flex: 1 1 0%; min-width: 0; max-width: none; }
+      #coBalChip { order: 4; }
+      header.glass > div.flex > div.ml-auto { flex: 1 0 auto; justify-content: flex-end; }
+      header.glass > div.flex::after { content: ''; order: 2; flex: 0 0 100%; }
       #searchResults { background: #0f0f10; backdrop-filter: none; -webkit-backdrop-filter: none; }
     }
     @media (max-width: 359px) { #storeToggle > span.sm\:hidden, #closedToggle > span.sm\:hidden { display: none; } }
     /* Tabla de clientes: el selector de Nivel no se achica y los botones de Acción van en una sola fila */
     #allClients select[data-vipset] { width: auto; min-width: 10rem; }
     #allClients td:last-child > div { flex-wrap: nowrap; }
+    .co-ic { display:inline-block; width:1.15em; height:1.15em; vertical-align:-.2em; border-radius:22%; background:#0b0b0b url(data:image/png;base64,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) center/cover no-repeat; flex-shrink:0; }
+    .nav-item .co-ic { width:1.25rem; height:1.25rem; }
     /* Switch */
     .switch { display: block; position: relative; width: 44px; height: 24px; border-radius: 999px; background: #2a2a2a; transition: background .25s; flex-shrink: 0; }
     .switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .25s; }
@@ -309,6 +314,7 @@
         <a href="#" data-view="banners" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="images" class="h-5 w-5"></i>Banners / Carrusel</a>
         <a href="#" data-view="pedidos" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="shopping-cart" class="h-5 w-5"></i>Pedidos / Ventas<span id="pendingBadge" class="ml-auto rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-400">0</span></a>
         <a href="#" data-view="recargas" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="wallet" class="h-5 w-5"></i>Billetera / Saldo<span id="topupBadge" class="ml-auto rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-400">0</span></a>
+        <a href="#" data-view="centralone" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i class="co-ic" aria-hidden="true"></i>Central One<span id="coNavBadge" class="ml-auto hidden rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-400">0</span></a>
         <a href="#" data-view="clientes" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="users" class="h-5 w-5"></i>Clientes<span id="newClientsBadge" class="ml-auto hidden min-w-[1.25rem] rounded-full bg-neon px-1.5 py-0.5 text-center text-[10px] font-bold text-ink shadow-glow"></span></a>
         <a href="#" data-view="giftcards" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="gift" class="h-5 w-5"></i>Gift Cards</a>
         <a href="#" data-view="cupones" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="tag" class="h-5 w-5"></i>Ofertas y cupones</a>
@@ -351,6 +357,10 @@
                    class="w-full rounded-xl border border-white/10 bg-white/[.03] py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-neutral-500 outline-none transition focus:border-neon" />
             <div id="searchResults" class="glass absolute left-0 right-0 top-full z-40 mt-2 hidden max-h-80 overflow-y-auto rounded-2xl p-2 shadow-glow"></div>
           </div>
+
+            <!-- Saldo Central One -->
+            <button id="coBalChip" type="button" title="Saldo en Central One (toca para actualizar)" class="hidden shrink-0 items-center gap-1 rounded-xl border border-white/10 px-2.5 py-2 text-xs font-semibold text-white transition hover:border-neon/40" style="white-space:nowrap"><i class="co-ic" aria-hidden="true"></i><span id="coBalTxt">…</span></button>
+
 
           <div class="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
             <!-- Estado de la tienda -->
@@ -710,6 +720,27 @@
         </section>
 
         <!-- ========== MONITOR Bs (privado) ========== -->
+        <section data-panel="centralone" class="view hidden space-y-5">
+          <div class="flex items-end justify-between gap-3">
+            <div><p class="text-sm text-muted">Recargas automáticas</p><h2 class="font-display text-2xl font-bold sm:text-3xl"><i class="co-ic" aria-hidden="true"></i> Central One</h2></div>
+            <button type="button" id="covSync" class="shrink-0 rounded-xl border border-neon/40 px-3 py-2 text-sm font-semibold text-neon hover:bg-neon/10">🔄 Actualizar</button>
+          </div>
+          <div id="covTop"></div>
+          <div id="covAlert"></div>
+          <div class="kpi rounded-2xl p-4 sm:p-5">
+            <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-muted">Historial de pedidos</p>
+            <div id="covChips" class="mb-3 flex gap-2 overflow-x-auto pb-1 text-xs"></div>
+            <input id="covQ" type="search" placeholder="Buscar por pedido, cliente, ID de jugador…" class="field mb-3 py-2 text-sm" />
+            <ul id="covList" class="space-y-2"></ul>
+          </div>
+          <div id="covLinks"></div>
+          <div class="kpi space-y-2 rounded-2xl p-4 text-xs text-muted sm:p-5">
+            <p>Aquí salen los pedidos que despachaste desde este panel. Lo que compres directo en el portal de Central One no aparece aquí.</p>
+            <p id="covWorker">Conexión con el Worker: revisando…</p>
+            <a href="https://portal.centraloneglobal.com" target="_blank" rel="noopener" class="inline-block rounded-xl border border-white/10 px-3 py-2 font-semibold text-white hover:border-neon/40">Abrir portal de Central One ↗</a>
+          </div>
+        </section>
+
         <section data-panel="monitor" class="view hidden space-y-6">
           <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div><p class="flex items-center gap-1.5 text-sm text-muted"><i data-lucide="lock" class="h-3.5 w-3.5"></i>Solo visible en el panel</p><h2 class="font-display text-2xl font-bold sm:text-3xl">Monitor de precios en Bs</h2></div>
@@ -966,7 +997,7 @@
       <!-- Central One -->
       <div id="pfCo" class="mt-5 rounded-xl border border-white/10 p-4">
         <div class="flex items-center justify-between gap-3">
-          <span class="text-sm"><span class="block font-medium">⚡ Central One</span><span class="text-xs text-muted">Elige qué producto de Central One se compra al despachar</span></span>
+          <span class="text-sm"><span class="block font-medium"><i class="co-ic" aria-hidden="true"></i> Central One</span><span class="text-xs text-muted">Elige qué producto de Central One se compra al despachar</span></span>
           <button type="button" id="pfCoLoad" class="shrink-0 rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">Cargar catálogo</button>
         </div>
         <div id="pfCoBody" class="mt-3 space-y-2 text-sm"></div>
@@ -1973,6 +2004,7 @@ window.NR_FIREBASE = {
       if (name === 'publicidad') renderAds();
       if (name === 'productos') renderProdTools();
       if (name === 'resenas') renderReviews();
+      if (name === 'centralone') renderCoView(true);
       $$('.view').forEach(v => v.classList.toggle('hidden', v.dataset.panel !== name));
       $$('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === name));
       const panel = $(`[data-panel="${name}"]`); panel.classList.remove('fade-in'); void panel.offsetWidth; panel.classList.add('fade-in');
@@ -2553,7 +2585,7 @@ window.NR_FIREBASE = {
       $('#pkList').innerHTML = (named.length > 1 ? `<li class="rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
         + (pkDraft.length ? pkDraft.map((k, i) => {
         const x = k.coId && coCat ? coCat.find(c => c.product_id === k.coId) : null;
-        const coTxt = x ? `⚡ ${esc((x.display_name || x.name))} · ${esc(x.region || '')}` : k.coId ? '⚡ Vinculado a Central One' : '⚡ Sin Central One';
+        const coTxt = '<i class="co-ic" aria-hidden="true"></i> ' + (x ? `${esc((x.display_name || x.name))} · ${esc(x.region || '')}` : k.coId ? 'Vinculado a Central One' : 'Sin Central One');
         return `<li class="rounded-xl border border-white/10 p-2.5">
           <div style="display:flex;gap:.5rem;align-items:center">
             <input data-pk="${i}" data-pkk="label" value="${esc(k.label || '')}" placeholder="Ej. 100 Diamantes" class="field py-2 text-sm" style="flex:1;min-width:0" />
@@ -2939,6 +2971,21 @@ window.NR_FIREBASE = {
     /* ---------- Central One (despacho automático por el Worker) ---------- */
     const CO_WORKER = 'https://nrdigital-api.ner200227ga.workers.dev';
     var coCat = null, coDraft = '', coBal = null;
+    function coBalPaint(err) {
+      const chip = $('#coBalChip'), t = $('#coBalTxt'); if (!chip) return;
+      chip.classList.remove('hidden'); chip.style.display = 'flex';
+      if (coBal == null) { t.textContent = err ? '—' : '…'; chip.style.borderColor = ''; return; }
+      const v = +coBal; t.textContent = '$' + v.toFixed(2); if (typeof coViewOpen === 'function' && coViewOpen()) renderCoView();
+      chip.style.borderColor = v < 1 ? 'rgba(244,63,94,.7)' : v < 3 ? 'rgba(251,191,36,.7)' : '';
+      chip.style.color = v < 1 ? '#fda4af' : v < 3 ? '#fcd34d' : '';
+    }
+    let coBalBusy = false;
+    async function coBalRefresh(showToast) {
+      if (!CLOUD || coBalBusy) return; coBalBusy = true;
+      try { coBal = (await coApi('GET', '/balance')).available_balance; coBalPaint(); if (showToast) toast('Saldo en Central One: $' + (+coBal).toFixed(2)); }
+      catch (e) { coBalPaint(true); if (showToast) toast(e.message || 'No pude leer el saldo', 'err'); }
+      finally { coBalBusy = false; }
+    }
     async function coApi(method, path, body) {
       const tok = CLOUD && NRCloud.idToken ? await NRCloud.idToken() : null;
       if (!tok) throw new Error('Entra al panel con tu cuenta de administradora');
@@ -2952,7 +2999,7 @@ window.NR_FIREBASE = {
     async function coLoadCatalog(fresh) {
       const d = await coApi('GET', '/catalog' + (fresh ? '?fresh=1' : ''));
       coCat = (d.items || []).filter(x => x.status !== 'inactive');
-      try { coBal = (await coApi('GET', '/balance')).available_balance; } catch (_) {}
+      try { coBal = (await coApi('GET', '/balance')).available_balance; coBalPaint(); } catch (_) {}
       return coCat;
     }
     const coName = id => { const x = coCat && coCat.find(c => c.product_id === id); return x ? `${x.display_name || x.name} · $${(+x.reseller_price).toFixed(2)}` : ''; };
@@ -2998,7 +3045,9 @@ window.NR_FIREBASE = {
     function coPickRender() {
       const m = $('#coPicker'), words = coNorm($('#coPickQ').value).split(/\s+/).filter(Boolean), reg = m.dataset.reg || '';
       const hay = c => coNorm([c.display_name, c.name, c.product_family_name, c.region, c.market, c.sku].join(' '));
-      const porId = coCat.filter(c => c.requires_target);           // gift cards / códigos quedan fuera: esos los vendes a mano
+      const pideId = c => c.requires_target || (c.target_fields && c.target_fields.length) || (c.target_schema && c.target_schema.length);
+      const porId = coCat.filter(pideId);           // gift cards / códigos quedan fuera: esos los vendes a mano
+      const ocultosQ = words.length ? coCat.filter(c => !pideId(c) && words.every(w => hay(c).includes(w))) : [];
       const byText = porId.filter(c => words.every(w => hay(c).includes(w)));
       const regs = [...new Set(byText.map(c => c.region || '—'))].sort();
       $('#coPickReg').innerHTML = [['', 'Todas'], ...regs.map(r => [r, r])].map(([v, t]) => `<button type="button" data-coreg="${esc(v)}" class="shrink-0 rounded-full border px-3 py-1 ${reg === v ? 'border-neon bg-neon/15 text-neon' : 'border-white/10 text-muted'}">${esc(t)}</button>`).join('');
@@ -3020,6 +3069,8 @@ window.NR_FIREBASE = {
         + html
         + (list.length > 200 ? `<li class="p-3 text-center text-xs text-muted">Hay ${list.length - 200} más: escribe algo para filtrar</li>` : '')
         + (!list.length ? '<li class="p-6 text-center text-sm text-muted">Nada coincide. Prueba con otra palabra o región.</li>' : '')
+        + (!list.length && ocultosQ.length ? `<li class="p-3 text-xs text-amber-300">Central One tiene ${ocultosQ.length} producto(s) con ese nombre pero NO los marca como recarga por ID (los trata como código o gift card). Por eso no se pueden elegir. Ejemplo: ${esc((ocultosQ[0].display_name || ocultosQ[0].name || '').slice(0, 60))} · ${esc(ocultosQ[0].region || '—')} · pide ID: ${ocultosQ[0].requires_target}</li>` : '')
+        + (!list.length && !ocultosQ.length && words.length ? `<li class="p-3 text-[11px] text-muted">Catálogo cargado: ${coCat.length} productos. Ninguno contiene "${esc(words.join(' '))}". Toca "Cargar catálogo" otra vez por si Central lo agregó hace poco.</li>` : '')
         + (hidden ? `<li class="p-3 text-center text-[11px] text-muted">Solo se muestran recargas por ID. Las ${hidden} gift cards y códigos no aparecen porque esas las vendes a mano.</li>` : '');
     }
     function renderCoPf() {
@@ -3028,7 +3079,7 @@ window.NR_FIREBASE = {
       const bal = coBal != null ? `<p class="text-xs text-muted">Saldo en Central One: <b class="text-white">$${(+coBal).toFixed(2)}</b></p>` : '';
       if (pfKind === 'juego' && pkDraft.length) {
         const n = pkDraft.filter(k => k.coId).length;
-        box.innerHTML = bal + `<p class="text-xs text-muted">${n ? `${n} de ${pkDraft.length} paquetes vinculados.` : 'Ningún paquete vinculado.'} Toca "⚡" en cada paquete de arriba para elegir.</p>`;
+        box.innerHTML = bal + `<p class="text-xs text-muted">${n ? `${n} de ${pkDraft.length} paquetes vinculados.` : 'Ningún paquete vinculado.'} Toca el botón de Central One en cada paquete de arriba para elegir.</p>`;
       } else box.innerHTML = bal + coSelect('data-copf', coDraft);
     }
     $('#pfCoLoad').addEventListener('click', async e => {
@@ -3051,11 +3102,11 @@ window.NR_FIREBASE = {
       const paid = ['Pagado', 'Procesando', 'En espera'].includes(o.status), c = o.co;
       const st = c ? (CO_ST[c.status] || c.status) : '';
       box.innerHTML = `<div class="mt-4 rounded-2xl border border-neon/30 bg-neon/5 p-4 text-sm">
-        <p class="mb-2 text-xs uppercase tracking-widest text-neon">⚡ Central One</p>
+        <p class="mb-2 text-xs uppercase tracking-widest text-neon"><i class="co-ic" aria-hidden="true"></i> Central One</p>
         ${c && c.id ? `<p>Pedido <span class="font-mono">${esc(c.ref || c.id)}</span> · <b>${esc(st)}</b>${c.total ? ` · $${(+c.total).toFixed(2)}` : ''}</p>${c.fail ? `<p class="mt-1 text-rose-300">${esc(c.fail)}</p>` : ''}
           <div class="mt-3 flex flex-wrap gap-2">${['failed', 'cancelled'].includes(c.status) ? `<button data-cofixid="${esc(o.id)}" class="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold">✏️ Corregir ID</button>` : ''}<button data-corefresh="${esc(o.id)}" class="rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">🔄 Ver estado</button>
           ${['failed', 'cancelled'].includes(c.status) && paid ? `<button data-codispatch="${esc(o.id)}" data-retry="1" class="rounded-lg border border-amber-400/40 px-3 py-1.5 text-xs font-semibold text-amber-300">Reintentar</button>` : ''}</div>`
-        : paid ? `<p class="text-muted">El pago está aprobado. Al despachar se compra en Central One con tu saldo.</p><button data-codispatch="${esc(o.id)}" class="btn-primary mt-3 rounded-lg px-4 py-2 text-xs font-semibold">⚡ Despachar con Central One</button>`
+        : paid ? `<p class="text-muted">El pago está aprobado. Al despachar se compra en Central One con tu saldo.</p><button data-codispatch="${esc(o.id)}" class="btn-primary mt-3 rounded-lg px-4 py-2 text-xs font-semibold"><i class="co-ic" aria-hidden="true"></i> Despachar con Central One</button>`
         : `<p class="text-muted">Se podrá despachar cuando apruebes el pago.</p>`}
         ${note ? `<p class="mt-2 text-xs ${note.err ? 'text-rose-300' : 'text-emerald-300'}">${esc(note.t)}</p>` : ''}</div>`;
     }
@@ -3085,7 +3136,7 @@ window.NR_FIREBASE = {
           try { if (CLOUD && NRCloud.flush) await NRCloud.flush(); } catch (_) {}
           btn.textContent = 'Enviando…';
           const res = await coApi('POST', '/dispatch', { orderId: o.id, attempt: retry });
-          o.co = { ...res.co, attempt: retry }; saveOrders();
+          o.co = { ...res.co, attempt: retry }; saveOrders(); setTimeout(coBalRefresh, 1500);
           const extra = res.skipped && res.skipped.length ? ` (${res.skipped.length} producto(s) sin vincular: entrégalos a mano)` : '';
           if (o.status === 'Pagado') setOrderStatus(o, 'Procesando');
           coOrderBox(o, { t: 'Enviado a Central One' + extra });
@@ -3130,11 +3181,113 @@ window.NR_FIREBASE = {
           if (er.status === 401 || er.status === 403) { console.warn('Central One:', er.message); break; }
         }
       }
-      coBusy = false;
+      coBusy = false; if (coViewOpen()) renderCoView();
       const ob = $('#omCo [data-corefresh], #omCo [data-codispatch]');
       if (ob && $('#orderModal').classList.contains('flex')) { const cur = orders.find(x => x.id === (ob.dataset.corefresh || ob.dataset.codispatch)); if (cur) coOrderBox(cur); }
     }
     setInterval(coAutoCheck, 30e3);
+
+    /* ---------- Vista Central One: saldo, historial y resumen ---------- */
+    const COV_ST = { created: ['Creado', '#7dd3fc'], confirmed: ['Confirmado', '#7dd3fc'], processing: ['Procesando', '#7dd3fc'],
+      completed: ['Completado', '#6ee7b7'], partially_completed: ['Parcial', '#fcd34d'], failed: ['Falló', '#fda4af'], cancelled: ['Cancelado', '#fda4af'] };
+    const coStPill = st => { const [t, c] = COV_ST[st] || [st || '—', '#a3a3a3']; return `<span class="inline-flex shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style="color:${c};border:1px solid ${c}55;white-space:nowrap">${esc(t)}</span>`; };
+    const coViewOpen = () => { const v = $('[data-panel="centralone"]'); return !!(v && !v.classList.contains('hidden')); };
+    const coCharged = o => o.co && !['failed', 'cancelled'].includes(o.co.status);
+    const coPend = () => orders.filter(o => o.status === 'Pagado' && !(o.co && o.co.id) && coLinked(o));
+    let covF = 'todos', coWorkerOk = null;
+    const coGroup = o => {
+      if (!(o.co && o.co.id)) return 'despachar';
+      if (o.status === 'Reembolsado') return 'reembolsado';
+      if (['failed', 'cancelled', 'partially_completed'].includes(o.co.status) || o.status === 'En espera') return 'fallo';
+      if (o.co.status === 'completed') return 'completado';
+      return 'procesando';
+    };
+    function coNavBadge() {
+      const n = coPend().length + orders.filter(o => o.co && o.co.id && coGroup(o) === 'fallo' && o.status === 'En espera').length, b = $('#coNavBadge');
+      if (b) { b.textContent = n; b.classList.toggle('hidden', !n); }
+    }
+    function renderCoView(fresh) {
+      if (fresh) { coBalRefresh(); if (coWorkerOk == null) fetch(CO_WORKER + '/health').then(r => r.json()).then(d => { coWorkerOk = !!(d.ok && d.key); renderCoView(); }).catch(() => { coWorkerOk = false; renderCoView(); }); }
+      const sent = orders.filter(o => o.co && o.co.id).sort((a, b) => (b.co.at || 0) - (a.co.at || 0));
+      const now = new Date(), d0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(), m0 = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+      const sum = (arr, f) => arr.reduce((a, o) => a + (+f(o) || 0), 0);
+      const today = sent.filter(o => o.co.at >= d0 && coCharged(o)), month = sent.filter(o => o.co.at >= m0 && coCharged(o));
+      const doneM = month.filter(o => o.co.status === 'completed');
+      const gan = sum(doneM, o => o.amount) - sum(doneM, o => o.co.total);
+      const v = coBal == null ? null : +coBal;
+      const balCol = v == null ? '' : v < 1 ? 'color:#fda4af' : v < 3 ? 'color:#fcd34d' : 'color:#fff';
+      const card = (t, val, sub, st = '') => `<div class="kpi rounded-2xl p-4"><p class="text-xs text-muted">${t}</p><p class="mt-1 font-display text-2xl font-bold" style="${st}">${val}</p>${sub ? `<p class="mt-0.5 text-[11px] text-muted">${sub}</p>` : ''}</div>`;
+      $('#covTop').innerHTML = `<div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        ${card('Saldo disponible', v == null ? '…' : '$' + v.toFixed(2), v != null && v < 3 ? (v < 1 ? 'Recarga saldo pronto' : 'Saldo bajo') : 'Toca Actualizar para leerlo de nuevo', balCol)}
+        ${card('Gastado hoy', money(sum(today, o => o.co.total)), today.length + ' pedido(s)')}
+        ${card('Gastado este mes', money(sum(month, o => o.co.total)), month.length + ' pedido(s)')}
+        ${card('Ganancia del mes', money(gan), 'Ventas completadas menos costo en Central', gan < 0 ? 'color:#fda4af' : 'color:#6ee7b7')}
+      </div>`;
+      const pend = coPend(), cost = sum(pend, o => o.amount);
+      $('#covAlert').innerHTML = pend.length ? `<button type="button" data-covf="despachar" class="w-full rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 text-left text-sm text-amber-200">⏳ Tienes <b>${pend.length}</b> pedido(s) pagado(s) esperando que los despaches con Central One. Toca para verlos.</button>` : '';
+      const cnt = { todos: sent.length, despachar: pend.length, procesando: 0, completado: 0, fallo: 0, reembolsado: 0 };
+      sent.forEach(o => cnt[coGroup(o)]++);
+      const chips = [['todos', 'Todos'], ['despachar', 'Por despachar'], ['procesando', 'Procesando'], ['completado', 'Completados'], ['fallo', 'Fallidos / En espera'], ['reembolsado', 'Reembolsados']];
+      $('#covChips').innerHTML = chips.map(([k, t]) => `<button type="button" data-covf="${k}" class="shrink-0 rounded-full border px-3 py-1.5 ${covF === k ? 'border-neon bg-neon/15 text-neon' : 'border-white/10 text-muted'}">${t} <b>${cnt[k]}</b></button>`).join('');
+      const q = coNorm($('#covQ').value || '');
+      let list = covF === 'despachar' ? pend : covF === 'todos' ? sent : sent.filter(o => coGroup(o) === covF);
+      if (q) list = list.filter(o => coNorm([o.id, o.client, o.product, o.co && o.co.ref, ...(o.items || []).map(i => i.playerId)].join(' ')).includes(q));
+      $('#covList').innerHTML = list.slice(0, 150).map(o => {
+        const c = o.co || {}, pids = [...new Set((o.items || []).map(i => i.playerId).filter(Boolean))];
+        const g = c.id && c.status === 'completed' ? (+o.amount || 0) - (+c.total || 0) : null;
+        return `<li><button type="button" data-order="${esc(o.id)}" class="w-full rounded-xl border border-white/10 p-3 text-left hover:border-neon/40">
+          <div class="flex items-start justify-between gap-2"><span class="min-w-0"><span class="font-mono text-xs font-semibold text-neon">${esc(o.id)}</span> <span class="text-xs text-muted">· ${esc(o.client || '')}</span></span>${c.id ? (o.status === 'Reembolsado' ? statusBadge('Reembolsado') : coStPill(c.status)) : statusBadge(o.status)}</div>
+          <p class="mt-1 truncate text-sm">${esc(o.product || '')}</p>
+          ${pids.length ? `<p class="truncate text-[11px] text-muted">🎮 ${esc(pids.join(' / '))}</p>` : ''}
+          <div class="mt-1.5 flex flex-wrap text-[11px] text-muted" style="column-gap:.75rem;row-gap:.15rem">
+            <span>📅 ${fmtDate(c.at || o.date)}</span>
+            ${c.id ? `<span>Costo <b class="text-white">${money(c.total || 0)}</b></span>` : ''}
+            <span>Venta <b class="text-white">${money(o.amount || 0)}</b></span>
+            ${g != null ? `<span>Ganancia <b style="color:${g < 0 ? '#fda4af' : '#6ee7b7'}">${money(g)}</b></span>` : ''}
+            ${c.id ? `<span>Tienda: ${esc(o.status)}</span>` : ''}
+          </div>
+          ${c.fail ? `<p class="mt-1 text-[11px] text-rose-300">${esc(c.fail)}</p>` : ''}
+          ${c.ref ? `<p class="mt-0.5 font-mono text-[10px] text-muted">${esc(c.ref)}</p>` : ''}
+        </button></li>`;
+      }).join('') || `<li class="p-6 text-center text-sm text-muted">${covF === 'despachar' ? 'No hay pedidos pagados esperando despacho.' : 'Todavía no hay pedidos aquí.'}</li>`;
+      // productos vinculados
+      const games = products.filter(p => kindOf(p) === 'juego');
+      const rows = games.map(p => { const ks = p.packages || []; const tot = ks.length || 1, ok = ks.length ? ks.filter(k => k.coId).length : (p.coId ? 1 : 0); return { p, tot, ok }; });
+      const full = rows.filter(r => r.ok === r.tot).length, none = rows.filter(r => !r.ok), half = rows.filter(r => r.ok && r.ok < r.tot);
+      $('#covLinks').innerHTML = `<div class="kpi rounded-2xl p-4 sm:p-5"><p class="mb-2 text-xs font-semibold uppercase tracking-widest text-muted">Juegos vinculados</p>
+        <p class="text-sm"><b class="text-emerald-300">${full}</b> completos · <b class="text-amber-300">${half.length}</b> a medias · <b class="text-muted">${none.length}</b> sin vincular</p>
+        ${half.length ? `<p class="mt-2 text-[11px] text-amber-300">A medias: ${half.map(r => esc(r.p.name) + ' (' + r.ok + '/' + r.tot + ')').join(', ')}</p>` : ''}
+        ${none.length ? `<p class="mt-1 text-[11px] text-muted">Sin vincular: ${none.map(r => esc(r.p.name)).join(', ')}</p>` : ''}
+        <button type="button" data-view="productos" class="mt-2 text-xs font-semibold text-neon hover:underline">Ir a Productos para vincular →</button></div>`;
+      $('#covWorker').textContent = 'Conexión con el Worker: ' + (coWorkerOk == null ? 'revisando…' : coWorkerOk ? '✅ funcionando' : '❌ no responde o le falta la llave');
+      coNavBadge();
+    }
+    document.addEventListener('click', e => { const f = e.target.closest('[data-covf]'); if (!f) return; covF = f.dataset.covf; renderCoView(); });
+    document.addEventListener('input', e => { if (e.target.id === 'covQ') renderCoView(); });
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('#covSync'); if (!b || b.disabled) return;
+      b.disabled = true; b.textContent = 'Actualizando…';
+      await coBalRefresh();
+      const open = orders.filter(o => o.co && o.co.id && !CO_FINAL.includes(o.co.status)).slice(0, 20);
+      let ch = 0;
+      for (const o of open) {
+        try {
+          const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
+          const failLine = (co.items || []).find(i => i.failure);
+          o.co = { ...o.co, status: co.status || o.co.status, checked: Date.now(), fail: failLine ? (failLine.failure.message_es || failLine.failure.message) : null }; ch++;
+          if (o.status === 'Procesando' && co.status === 'completed') setOrderStatus(o, 'Completado');
+          else if (o.status === 'Procesando' && ['failed', 'cancelled', 'partially_completed'].includes(co.status)) setOrderStatus(o, 'En espera');
+        } catch (er) { if (er.status === 401 || er.status === 403) { toast(er.message, 'err'); break; } }
+      }
+      if (ch) saveOrders();
+      b.disabled = false; b.textContent = '🔄 Actualizar'; renderCoView();
+      toast(open.length ? `Revisé ${ch} pedido(s) en Central One` : 'Saldo actualizado');
+    });
+    setTimeout(coNavBadge, 3000); setInterval(coNavBadge, 60e3);
+    document.addEventListener('click', e => { if (e.target.closest('#coBalChip')) coBalRefresh(true); });
+    setTimeout(coBalRefresh, 2500); setTimeout(() => { if (coBal == null) coBalRefresh(); }, 8000);
+    setInterval(() => { if (!document.hidden) coBalRefresh(); }, 120e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) coBalRefresh(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) coAutoCheck(); });
     const capCache = {};
     async function getCapture(id) {
