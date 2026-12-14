@@ -841,6 +841,7 @@
             <div class="flex items-center gap-2">
               <input id="gmUid" class="inp min-w-0 flex-1 font-mono" inputmode="text" autocapitalize="none" autocomplete="off" placeholder="Ej. 123456789" />
               <input id="gmZone" style="width:6.5rem" class="inp hidden shrink-0 font-mono" inputmode="numeric" autocapitalize="none" autocomplete="off" placeholder="Servidor" aria-label="ID de servidor" />
+              <select id="gmSrvSel" style="width:7.5rem" class="inp hidden shrink-0" aria-label="Servidor"></select>
               <button type="button" id="gmHelpBtn" aria-label="¿Dónde encuentro mi ID?" class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon/15 font-bold text-neon hover:bg-neon/25">?</button>
             </div></label>
           <p id="gmHelp" class="mt-2 hidden rounded-xl border border-neon/20 bg-neon/5 px-3 py-2 text-xs leading-relaxed text-neutral-300">Abre el juego y toca tu perfil o avatar: el ID (UID) es el número que aparece debajo de tu nombre. Revísalo bien, la recarga llega a ese ID.</p>
@@ -1720,6 +1721,8 @@ window.NR_FIREBASE = {
       };
       if (any) Object.assign(base, { price: adj(p.price), old: +p.price, priceBs: adjBs(p.priceBs), tag: off ? (ef === mine ? `🎁 -${+ef.pct}% para ti` : `🔥 -${+ef.pct}%`) : `${vp.emoji} VIP -${vp.pct}%`, ownSale: off && ef === own ? { pct: +own.pct, until: +own.until || 0 } : null, myDeal: off && ef === mine ? { pct: +mine.pct, until: +mine.until || 0 } : null });
       if (base.kind === 'juego') { base.availTag = availOf(p); base.stock = base.availTag ? 0 : 9999; }
+      // Juegos donde Central pide el servidor de una lista: el cliente lo elige, no lo escribe
+      if (base.kind === 'juego' && !p.interna && Array.isArray(p.coSrv) && p.coSrv.length) { base.srvOpts = p.coSrv.slice(0, 80).map(o => ({ v: String(o.v), l: String(o.l || o.v) })); base.needsServer = true; }
       const ks = pkgsOf(p);
       if (!ks.length) return [base];
       const vars = ks.map(k => ({ ...base, id: p.id + '~' + k.id, title: `${p.name} · ${k.label}`, pkgLabel: k.label, pkgGroup: pkgGroupIn(k, ks), price: any ? adj(k.price) : +k.price, priceBs: any ? adjBs(k.priceBs) : (+k.priceBs > 0 ? +k.priceBs : null), old: any ? +k.price : null, variant: true, parentId: p.id }));
@@ -2383,6 +2386,11 @@ window.NR_FIREBASE = {
       $('#gmIdLabel').innerHTML = p.needsServer ? 'Ingresa tu ID de jugador y tu ID de servidor <span class="text-neon">*</span>' : 'Ingresa tu ID de jugador <span class="text-neon">*</span>';
       $('#gmHelp').textContent = p.needsServer ? 'Abre el juego y toca tu perfil: verás tu ID y, entre paréntesis, tu servidor. Ejemplo: 123456789 (1234) → ID 123456789 y servidor 1234.' : 'Abre el juego y toca tu perfil o avatar: el ID (UID) es el número que aparece debajo de tu nombre. Revísalo bien, la recarga llega a ese ID.';
       $('#gmLoginBox').classList.toggle('hidden', !p.interna);
+      { const so = p.needsServer && p.srvOpts, sel = $('#gmSrvSel');
+        sel.classList.toggle('hidden', !so); if (so) { $('#gmZone').classList.add('hidden');
+          if (game.zone && !so.some(o => o.v === game.zone)) game.zone = '';
+          sel.innerHTML = '<option value="">Servidor…</option>' + so.map(o => `<option value="${esc(o.v)}"${o.v === game.zone ? ' selected' : ''}>${esc(o.l)}</option>`).join('');
+          $('#gmHelp').textContent = 'Abre el juego y toca tu perfil para ver tu ID. Luego elige tu servidor en la lista.'; } }
       $$('[data-gmname]').forEach(e => { e.textContent = p.title; });
       $('#gmLEmail').value = game.email; $('#gmLPass').value = game.pass; $('#gmLPass').type = 'password';
       $('#gmPkgStep').textContent = ask ? '2' : '1'; $('#gmPayStep').textContent = ask ? '3' : '2';
@@ -2482,6 +2490,7 @@ const GAME_INFO = [
     $$('[data-lmode]').forEach(b => b.addEventListener('click', () => { game.lmode = b.dataset.lmode; $('#gmError').classList.add('hidden'); renderGame(); }));
     $('#gmLEmail').addEventListener('input', e => { game.email = e.target.value.trim(); });
     $('#gmLPass').addEventListener('input', e => { game.pass = e.target.value; });
+    $('#gmSrvSel').addEventListener('change', e => { game.zone = e.target.value; $('#gmError').classList.add('hidden'); });
     $('#gmZone').addEventListener('input', e => { game.zone = e.target.value.replace(/[^\d]/g, ''); e.target.value = game.zone; $('#gmError').classList.add('hidden'); });
     $('#gmUid').addEventListener('input', e => { game.uid = e.target.value.trim(); $('#gmError').classList.add('hidden'); });
     $('#gmHelpBtn').addEventListener('click', () => $('#gmHelp').classList.toggle('hidden'));
@@ -2501,7 +2510,7 @@ const GAME_INFO = [
       if (!(p.stock > 0)) { notifyMe(p.id); renderGame(); return false; }
       { const why = blockedReason(); if (why) return err(why); }
       if (p.needsId && game.uid.length < 3) { $('#gmUid').focus(); return err('Escribe tu ID de jugador.'); }
-      if (p.needsId && p.needsServer && !String(game.zone || '').trim()) { $('#gmZone').focus(); return err('Escribe tu ID de servidor.'); }
+      if (p.needsId && p.needsServer && !String(game.zone || '').trim()) { if (p.srvOpts) { $('#gmSrvSel').focus(); return err('Elige tu servidor en la lista.'); } $('#gmZone').focus(); return err('Escribe tu ID de servidor.'); }
       if (p.interna) {
         if (!game.lmode) return err('Elige cómo quieres tu recarga: con tu correo y contraseña o con una gift card.');
         if (game.lmode === 'cuenta' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(game.email)) { $('#gmLEmail').focus(); return err('Escribe el correo de tu cuenta.'); }

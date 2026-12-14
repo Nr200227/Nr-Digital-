@@ -726,7 +726,10 @@
             <button type="button" id="covSync" class="shrink-0 rounded-xl border border-neon/40 px-3 py-2 text-sm font-semibold text-neon hover:bg-neon/10">🔄 Actualizar</button>
           </div>
           <div id="covQuick"></div>
+          <div id="covBatch"></div>
+          <div id="covRevert"></div>
           <div id="covChanges"></div>
+          <div id="covNews"></div>
           <div id="covTop"></div>
           <div id="covAlert"></div>
           <div class="kpi rounded-2xl p-4 sm:p-5">
@@ -2606,10 +2609,10 @@ window.NR_FIREBASE = {
     function renderPk() {
       const named = pkDraft.filter(k => String(k.label || '').trim());
       const groups = [...new Set(named.map(pkgGroupOf))];
-      $('#pkList').innerHTML = (named.length > 1 ? `<li class="rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
+      $('#pkList').innerHTML = coRegionWarn() + (named.length > 1 ? `<li class="rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
         + (pkDraft.length ? pkDraft.map((k, i) => {
         const x = k.coId && coCat ? coCat.find(c => c.product_id === k.coId) : null;
-        const coTxt = '<i class="co-ic" aria-hidden="true"></i> ' + (x ? `${esc((x.display_name || x.name))} · ${esc(x.region || '')}` : k.coId ? 'Vinculado a Central One' : 'Sin Central One');
+        const coTxt = '<i class="co-ic" aria-hidden="true"></i> ' + (x ? `${esc((x.display_name || x.name))} · 🌎 ${esc(x.region || '—')}` : k.coId ? 'Vinculado a Central One' + (k.coRegion ? ' · 🌎 ' + esc(k.coRegion) : '') : 'Sin Central One');
         return `<li class="rounded-xl border border-white/10 p-2.5">
           <div style="display:flex;gap:.5rem;align-items:center">
             <input data-pk="${i}" data-pkk="label" value="${esc(k.label || '')}" placeholder="Ej. 100 Diamantes" class="field py-2 text-sm" style="flex:1;min-width:0" />
@@ -2694,7 +2697,7 @@ window.NR_FIREBASE = {
 
     bindForm($('#productForm'), () => {
       const cat0 = $('#pfCat').value;
-      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, coCost: k.coId ? coCostNow(k.coId, k.coCost) : null, group: k.group || null, avail: k.avail || null })).filter(k => k.label || k.price > 0) : [];
+      const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, coCost: k.coId ? coCostNow(k.coId, k.coCost) : null, group: k.group || null, avail: k.avail || null, coRegion: k.coId ? ((coItem(k.coId) || {}).region || k.coRegion || null) : null })).filter(k => k.label || k.price > 0) : [];
       if (pk.some(k => !k.label || !(k.price > 0))) { $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
       const usedK = new Set(pk.filter(k => k.id).map(k => k.id)); let nk = 1;
       pk.forEach(k => { if (!k.id) { while (usedK.has('K' + nk)) nk++; k.id = 'K' + nk; usedK.add(k.id); } });
@@ -2727,6 +2730,7 @@ window.NR_FIREBASE = {
       }
       if (!saveProducts()) toast('No se pudo guardar: el navegador se quedó sin espacio. Usa una imagen más liviana.', 'err');
       renderProducts(); closeModal('productModal');
+      if (coCat && pfKind === 'juego') { try { coAfterCatalog(); } catch (_) {} }
     });
 
     let pendingDelete = null;
@@ -3013,7 +3017,7 @@ window.NR_FIREBASE = {
       if (!c) return coCat ? '<span class="text-rose-300">⚠️ Ese producto ya no está en tu catálogo de Central One</span>' : '<span class="text-muted">Toca "Cargar catálogo" para ver costo y ganancia</span>';
       const cost = +c.reseller_price, pr = +k.price || 0, g = pr - cost;
       const col = !pr ? '#a3a3a3' : g <= 0 ? '#fda4af' : g / pr < 0.05 ? '#fcd34d' : '#6ee7b7';
-      return `<span class="text-muted">Costo en Central <b class="text-white">$${cost.toFixed(2)}</b></span>${pr ? ` · <span style="color:${col}">${g <= 0 ? 'Pierdes' : 'Ganas'} <b>$${Math.abs(g).toFixed(2)}</b>${pr && g > 0 ? ' (' + Math.round(g / pr * 100) + '%)' : ''}</span>` : ''}${c.in_stock ? '' : ' · <span class="text-rose-300">agotado en Central</span>'}`;
+      return `<span class="text-muted">Costo en Central <b class="text-white">$${cost.toFixed(2)}</b></span>${pr ? ` · <span style="color:${col}">${g <= 0 ? 'Pierdes' : 'Ganas'} <b>$${Math.abs(g).toFixed(2)}</b>${pr && g > 0 ? ' (' + Math.round(g / pr * 100) + '%)' : ''}</span>` : ''}${c.in_stock ? '' : ' · <span class="text-rose-300">agotado en Central</span>'}${c.price_updated_at ? ` · <span class="text-muted">precio de Central ${coAgo(c.price_updated_at)}</span>` : ''}`;
     }
     // Lo que va a costar un pedido en Central One (según el catálogo)
     function coCostOf(o) {
@@ -3049,7 +3053,7 @@ window.NR_FIREBASE = {
           const now = +c.reseller_price;
           if (!c.in_stock && u.k.avail !== 'out' && u.k.avail !== 'off') out.push({ p, n: u.n, t: 'Agotado en Central One. Si alguien lo compra, no se podrá despachar', bad: true, mark: u.k === p ? '' : (u.k.id || '') });
           if (c.in_stock && u.k.avail === 'out') out.push({ p, n: u.n, t: 'Central ya tiene stock otra vez, pero en tu tienda sigue como Agotado', bad: false, unmark: u.k === p ? '' : (u.k.id || '') });
-          if (u.prev != null && Math.abs(now - u.prev) > 0.004) out.push({ p, n: u.n, t: `Central cambió el precio: antes $${(+u.prev).toFixed(2)}, ahora $${now.toFixed(2)}`, bad: now > u.prev });
+          if (u.prev != null && Math.abs(now - u.prev) > 0.004) out.push({ p, n: u.n, t: `Central cambió el precio: antes $${(+u.prev).toFixed(2)}, ahora $${now.toFixed(2)}${c.price_updated_at ? ' (' + coAgo(c.price_updated_at) + ')' : ''}`, bad: now > u.prev });
           if (u.price > 0 && now >= u.price) out.push({ p, n: u.n, t: `Lo vendes a $${u.price.toFixed(2)} y te cuesta $${now.toFixed(2)}: pierdes plata`, bad: true });
         });
       });
@@ -3099,7 +3103,7 @@ window.NR_FIREBASE = {
         });
         if (ch) saveProducts();
       }
-      setTimeout(() => { coChangesNote(); if (coViewOpen()) renderCoView(); }, 0);
+      setTimeout(() => { try { coAfterCatalog(); } catch (_) {} coChangesNote(); if (coViewOpen()) renderCoView(); }, 0);
       return coCat;
     }
     const coName = id => { const x = coCat && coCat.find(c => c.product_id === id); return x ? `${x.display_name || x.name} · $${(+x.reseller_price).toFixed(2)}` : ''; };
@@ -3212,6 +3216,7 @@ window.NR_FIREBASE = {
       if (!c) return '';
       const a = c.action && CO_ACTION[c.action];
       return (a ? `<p class="mt-1 text-xs" style="color:${a[1]}">${esc(a[0])}</p>` : '')
+        + (coReverted(c) ? `<p class="mt-1 text-xs" style="color:#fda4af">↩️ Central revirtió esta entrega. Pregúntale al cliente si la recarga le llegó.</p>` : '')
         + (c.refund ? `<p class="mt-1 text-xs" style="color:#6ee7b7">💸 Central te devolvió $${(+c.refund.amount).toFixed(2)} a tu saldo${c.refund.at ? ' el ' + esc(fmtDate(Date.parse(c.refund.at))) : ''}.</p>` : '');
     }
     const coCanRetry = c => c && ['failed', 'cancelled', 'partially_completed'].includes(c.status) && c.action !== 'do_not_retry';
@@ -3404,6 +3409,7 @@ window.NR_FIREBASE = {
         ${none.length ? `<p class="mt-1 text-[11px] text-muted">Sin vincular: ${none.map(r => esc(r.p.name)).join(', ')}</p>` : ''}
         <button type="button" data-view="productos" class="mt-2 text-xs font-semibold text-neon hover:underline">Ir a Productos para vincular →</button></div>`;
       $('#covWorker').textContent = 'Conexión con el Worker: ' + (coWorkerOk == null ? 'revisando…' : coWorkerOk ? '✅ funcionando' : '❌ no responde o le falta la llave');
+      try { coExtrasRender(); } catch (er) { console.warn('Central extras:', er); }
       coNavBadge();
     }
     function renderCoQuick() {
@@ -3510,6 +3516,303 @@ window.NR_FIREBASE = {
     setInterval(() => { if (!document.hidden) coBalRefresh(); }, 120e3);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) coBalRefresh(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) coAutoCheck(); });
+
+    /* ================= Central One · extras (solo el panel; el Worker no cambia) =================
+       1 Importar un juego completo · 2 Servidor como lista · 3 Nuevos y retirados · 4 Cuándo cambió el precio
+       5 Despachar varios · 6 Entrega revertida · 7 Región de cada paquete */
+    function coAgo(iso) {
+      const t = typeof iso === 'number' ? iso : Date.parse(iso || ''); if (!t) return '';
+      const m = Math.max(1, Math.round((Date.now() - t) / 60e3));
+      return m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`;
+    }
+    function coItem(id) { return id && coCat ? coCat.find(x => x.product_id === id) || null : null; }
+    function coLinkedIds(p) { return ((p.packages && p.packages.length) ? p.packages.map(k => k.coId) : [p.coId]).filter(Boolean); }
+    function coLSget(k, d) { try { const v = localStorage.getItem('nrco_' + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } }
+    function coLSset(k, v) { try { localStorage.setItem('nrco_' + k, JSON.stringify(v)); } catch (_) {} }
+    function coPideId(c) { return !!(c && (c.requires_target || (c.target_fields && c.target_fields.length) || (c.target_schema && c.target_schema.length))); }
+
+    // (2) Lista de servidores: se lee igual que la lee el Worker (campo zone/server/region, o el segundo campo)
+    function coSrvOf(cp) {
+      const sc = cp && Array.isArray(cp.target_schema) ? cp.target_schema : [];
+      for (let i = 0; i < sc.length; i++) {
+        const f = sc[i] || {}, k = String(f.key || '').toLowerCase();
+        const zone = /zone|server|servidor|region/.test(k) || (!/player|uid|user|account|id/.test(k) && i === 1);
+        if (zone && f.type === 'select' && Array.isArray(f.options) && f.options.length)
+          return f.options.slice(0, 80).map(o => ({ v: String(o.value), l: String(o.label || o.value) }));
+      }
+      return null;
+    }
+
+    // Después de cada carga del catálogo: guarda servidores y regiones, y anota novedades
+    function coAfterCatalog() {
+      if (!coCat) return;
+      if (!STAFF) {
+        let ch = false;
+        products.filter(p => kindOf(p) === 'juego').forEach(p => {
+          const ids = coLinkedIds(p); if (!ids.length || !ids.some(id => coItem(id))) return;
+          let srv = null; for (const id of ids) { const c = coItem(id); if (c) { srv = coSrvOf(c); break; } }
+          if (JSON.stringify(srv) !== JSON.stringify(p.coSrv || null)) { p.coSrv = srv; ch = true; }
+          (p.packages || []).forEach(k => { const c = coItem(k.coId); if (c && (c.region || null) !== (k.coRegion || null)) { k.coRegion = c.region || null; ch = true; } });
+          if (p.coId) { const c = coItem(p.coId); if (c && (c.region || null) !== (p.coRegion || null)) { p.coRegion = c.region || null; ch = true; } }
+        });
+        if (ch) { saveProducts(); try { renderProducts(); } catch (_) {} }
+      }
+      coTrack();
+    }
+
+    // (3) y (4) Compara con la última copia vista: productos nuevos, retirados y precios que cambiaron
+    function coTrack() {
+      const seen = coLSget('seen', null), now = Date.now(), cur = {};
+      coCat.forEach(c => { cur[c.product_id] = [c.display_name || c.name || '', +c.reseller_price || 0, c.product_family_name || c.category || '', c.region || '', coPideId(c) ? 1 : 0]; });
+      if (!seen) { coLSset('seen', cur); return; }
+      const log = coLSget('log', []).filter(x => now - x.at < 30 * 86400e3);
+      const linked = new Set(products.flatMap(coLinkedIds));
+      Object.keys(cur).forEach(id => {
+        const v = cur[id], o = seen[id];
+        if (!o) log.unshift({ t: 'new', id, n: v[0], f: v[2], r: v[3], p: v[1], g: v[4], at: now });
+        else if (linked.has(id) && Math.abs((+o[1] || 0) - v[1]) > 0.00004) log.unshift({ t: 'price', id, n: v[0], f: v[2], r: v[3], p: v[1], prev: +o[1] || 0, at: now, when: (coItem(id) || {}).price_updated_at || null });
+      });
+      Object.keys(seen).forEach(id => { if (!cur[id]) { const v = seen[id]; log.unshift({ t: 'gone', id, n: v[0], f: v[2], r: v[3], p: v[1], at: now, mine: linked.has(id) }); } });
+      coLSset('seen', cur); coLSset('log', log.slice(0, 300));
+    }
+
+    // (7) Aviso en el editor si los paquetes vinculados son de regiones distintas
+    function coRegionWarn() {
+      const regs = (typeof pkDraft !== 'undefined' ? pkDraft : []).filter(k => k.coId).map(k => { const c = coItem(k.coId); return c ? (c.region || '—') : (k.coRegion || ''); }).filter(Boolean);
+      const u = [...new Set(regs)]; if (u.length < 2) return '';
+      return `<li class="rounded-lg px-3 py-2 text-[11px]" style="border:1px solid rgba(251,191,36,.4);color:#fcd34d">🌎 Este juego tiene paquetes de distintas regiones de Central: <b>${u.map(esc).join(' · ')}</b>. Revisa que todos sean de la región de tus clientes, o la recarga puede fallar.</li>`;
+    }
+    // (4) Cuándo fijó Central el precio actual
+    function coPriceAge(id) { const c = coItem(id); return c && c.price_updated_at ? coAgo(c.price_updated_at) : ''; }
+
+    // (6) Entrega revertida: Central te devolvió el dinero de una recarga que ya había entregado
+    function coReverted(c) { return !!(c && (c.reverted || (c.status === 'completed' && c.refund && +c.refund.amount > 0))); }
+    let coRevBusy = false;
+    async function coRevertCheck() {
+      if (coRevBusy || document.hidden || !CLOUD || !NRCloud.isAdmin || !NRCloud.isAdmin()) return;
+      const now = Date.now();
+      const due = orders.filter(o => o.co && o.co.id && ['completed', 'partially_completed'].includes(o.co.status) && !o.co.reverted
+        && now - (o.co.at || 0) < 7 * 86400e3 && now - (o.co.rchk || o.co.checked || o.co.at || 0) > 6 * 3600e3).slice(0, 3);
+      if (!due.length) return;
+      coRevBusy = true; let ch = false;
+      for (const o of due) {
+        try {
+          const res = await coApi('GET', '/order/' + o.co.id), co = res.order || {};
+          const rev = (co.items || []).some(i => i.status === 'refunded') || (co.status === 'completed' && co.refund && co.refund.refunded);
+          o.co = { ...coMerge(o.co, co), rchk: Date.now() }; ch = true;
+          if (rev) {
+            o.co.reverted = Date.now();
+            try { ding(); } catch (_) {}
+            pushNotif('alert-triangle', `Central revirtió la entrega de ${o.id} y te devolvió el dinero`);
+            toast(`⚠️ Central revirtió la recarga de ${o.id}. Puede que al cliente no le haya llegado: revísalo.`, 'warn');
+          }
+        } catch (er) { o.co = { ...o.co, rchk: Date.now() }; ch = true; if (er.status === 401 || er.status === 403) break; }
+      }
+      if (ch) saveOrders();
+      coRevBusy = false; if (coViewOpen()) renderCoView();
+    }
+    setTimeout(coRevertCheck, 90e3); setInterval(coRevertCheck, 10 * 60e3);
+    document.addEventListener('click', e => {
+      const b = e.target.closest('[data-corevok]'); if (!b) return;
+      const o = orders.find(x => x.id === b.dataset.corevok); if (!o || !o.co) return;
+      o.co = { ...o.co, revSeen: Date.now() }; saveOrders(); renderCoView();
+    });
+
+    // (5) Despachar todos los listos, uno por uno, con una sola confirmación
+    let coBatchRun = false;
+    function renderCoBatch() {
+      const box = $('#covBatch'); if (!box || coBatchRun) return;
+      const ready = coPend();
+      if (ready.length < 2) { box.innerHTML = ''; return; }
+      let cost = 0; ready.forEach(o => { const c = coCostOf(o); cost = c == null || cost == null ? null : cost + c; });
+      box.innerHTML = `<button type="button" id="covBatchGo" class="btn-primary w-full rounded-2xl px-4 py-3 text-sm font-bold"><i class="co-ic" aria-hidden="true"></i> Despachar los ${ready.length} listos${cost != null && coCat ? ` · cuestan $${cost.toFixed(2)}` : ''}</button>
+        <p class="mt-1 text-center text-[11px] text-muted">Solo pedidos que ya aprobaste. Se envían uno por uno y se detiene si alguno falla.</p>`;
+    }
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('#covBatchGo'); if (!b || coBatchRun) return;
+      const box = $('#covBatch'), ids = coPend().slice(0, 20).map(o => o.id);
+      if (ids.length < 2) return renderCoView();
+      b.disabled = true; b.textContent = 'Revisando saldo…';
+      try { if (!coCat) await coLoadCatalog(); await coBalRefresh(); } catch (_) {}
+      const list = ids.map(id => orders.find(o => o.id === id)).filter(Boolean);
+      let total = 0; list.forEach(o => { const c = coCostOf(o); total = c == null || total == null ? null : total + c; });
+      if (total != null && coBal != null && total > +coBal + 1e-9) {
+        let acc = 0, can = 0; for (const o of list) { const c = coCostOf(o) || 0; if (acc + c > +coBal + 1e-9) break; acc += c; can++; }
+        b.disabled = false; renderCoBatch();
+        return toast(`No te alcanza el saldo: los ${list.length} pedidos cuestan $${total.toFixed(2)} y tienes $${(+coBal).toFixed(2)}. Te alcanza para ${can}. Despáchalos uno por uno o recarga saldo.`, 'err');
+      }
+      if (!confirm(`¿Despachar ${list.length} pedidos con Central One?\n\n${list.map(o => `${o.id} · ${o.product || ''}`).join('\n')}\n\n${total != null ? `Total aprox.: $${total.toFixed(2)} de tu saldo real.` : 'Se descuenta de tu saldo real.'}`)) { b.disabled = false; return renderCoBatch(); }
+      coBatchRun = true; let ok = 0, stop = '';
+      for (let i = 0; i < list.length; i++) {
+        const o = list[i];
+        if (o.status !== 'Pagado' || (o.co && o.co.id)) continue;
+        if (box) box.innerHTML = `<div class="kpi rounded-2xl p-4 text-sm">Enviando ${i + 1} de ${list.length}: <span class="font-mono text-neon">${esc(o.id)}</span>…</div>`;
+        try { await coDoDispatch(o, 0); ok++; }
+        catch (er) { stop = `${o.id}: ${er.message}`; break; }
+        if (i < list.length - 1) await new Promise(r => setTimeout(r, 2000));
+      }
+      coBatchRun = false; renderCoView();
+      if (stop) toast(`Despaché ${ok}. Me detuve en ${stop}`, 'err'); else toast(`✅ Despaché ${ok} pedido(s) con Central One`);
+    });
+
+    // (1) Importar un juego completo desde el catálogo de Central
+    let coImpFam = null;
+    function coFamilies() {
+      const m = new Map();
+      (coCat || []).filter(coPideId).forEach(c => {
+        const name = c.product_family_name || c.category || 'Otros', key = (c.product_family_id || name) + '|' + (c.region || '');
+        if (!m.has(key)) m.set(key, { key, name, region: c.region || '—', items: [] });
+        m.get(key).items.push(c);
+      });
+      return [...m.values()].sort((a, b) => coNorm(a.name).localeCompare(coNorm(b.name)) || coNorm(a.region).localeCompare(coNorm(b.region)));
+    }
+    function coShort(c, fam) { const n = c.display_name || c.name || ''; return fam && n.toLowerCase().startsWith(fam.toLowerCase()) ? (n.slice(fam.length).replace(/^[\s·:\-–]+/, '') || n) : n; }
+    const coPriceWith = (cost, pct) => Math.max(+(+cost + 0.01).toFixed(2), Math.ceil(+cost * (1 + pct / 100) * 100 - 1e-6) / 100);
+    async function coImportOpen(famKey) {
+      if (!coCat) { try { toast('Cargando catálogo de Central…'); await coLoadCatalog(); } catch (er) { return toast(er.message, 'err'); } }
+      let m = $('#coImp');
+      if (!m) {
+        document.body.insertAdjacentHTML('beforeend', `<div id="coImp" style="position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.88);padding:.75rem">
+          <div style="display:flex;flex-direction:column;width:100%;max-width:34rem;height:100%;max-height:46rem;overflow:hidden;border-radius:1rem;border:1px solid rgba(255,255,255,.1);background:#111">
+            <div class="border-b border-white/10 p-3"><div class="flex items-center justify-between gap-2"><p class="font-semibold">📥 Importar juego de Central</p><button type="button" id="coImpX" class="shrink-0 rounded-lg border border-white/10 px-3 py-2 text-sm">Cerrar</button></div></div>
+            <div id="coImpBody" style="flex:1;overflow-y:auto;padding:.75rem"></div>
+          </div></div>`);
+        m = $('#coImp');
+        $('#coImpX').addEventListener('click', () => { m.style.display = 'none'; });
+        m.addEventListener('input', e => { if (e.target.id === 'coImpQ') coImpList(); if (e.target.id === 'coImpPct' || e.target.matches('[data-impck]')) coImpPrices(); });
+        m.addEventListener('change', e => { if (e.target.id === 'coImpDest') coImpDetail(); });
+        m.addEventListener('click', e => {
+          const f = e.target.closest('[data-impfam]'); if (f) { coImpFam = f.dataset.impfam; return coImpDetail(); }
+          if (e.target.closest('#coImpBack')) { coImpFam = null; return coImpListView(); }
+          if (e.target.closest('#coImpAll')) { const cks = $$('#coImp [data-impck]:not(:disabled)'), on = cks.some(x => !x.checked); cks.forEach(x => { x.checked = on; }); return coImpPrices(); }
+          if (e.target.closest('#coImpGo')) coImpDo();
+        });
+      }
+      m.style.display = 'flex'; coImpFam = famKey || null;
+      if (coImpFam) coImpDetail(); else coImpListView();
+    }
+    function coImpListView() {
+      $('#coImpBody').innerHTML = `<input id="coImpQ" type="search" placeholder="Busca el juego: free fire, mobile, pubg…" class="field mb-3 py-2 text-sm" /><ul id="coImpList"></ul>`;
+      coImpList(); setTimeout(() => { const q = $('#coImpQ'); if (q) q.focus(); }, 50);
+    }
+    function coImpList() {
+      const words = coNorm(($('#coImpQ') || {}).value || '').split(/\s+/).filter(Boolean);
+      const linked = new Set(products.flatMap(coLinkedIds));
+      const fams = coFamilies().filter(f => words.every(w => coNorm(f.name + ' ' + f.region).includes(w)));
+      $('#coImpList').innerHTML = fams.slice(0, 150).map(f => {
+        const min = Math.min(...f.items.map(c => +c.reseller_price)), mine = f.items.filter(c => linked.has(c.product_id)).length;
+        return `<li><button type="button" data-impfam="${esc(f.key)}" class="mb-1.5 flex w-full items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2.5 text-left text-sm hover:border-neon/40">
+          <span class="min-w-0"><b>${esc(f.name)}</b> <span class="text-xs text-muted">· 🌎 ${esc(f.region)}</span><span class="block text-[11px] text-muted">${f.items.length} paquete(s) · desde $${min.toFixed(2)}${mine ? ` · <span class="text-emerald-300">ya tienes ${mine} vinculado(s)</span>` : ''}</span></span>
+          <span class="shrink-0 text-neon">Elegir</span></button></li>`;
+      }).join('') || '<li class="p-6 text-center text-sm text-muted">No encontré ese juego en tu catálogo de Central.</li>';
+    }
+    function coImpDetail() {
+      const f = coFamilies().find(x => x.key === coImpFam); if (!f) { coImpFam = null; return coImpListView(); }
+      const games = products.filter(p => kindOf(p) === 'juego');
+      const destSel = $('#coImpDest') ? $('#coImpDest').value : (games.find(p => coLinkedIds(p).some(id => f.items.some(c => c.product_id === id))) || {}).id || '';
+      const dest = destSel ? products.find(p => p.id === destSel) : null, have = new Set(dest ? coLinkedIds(dest) : []);
+      const pct = $('#coImpPct') ? $('#coImpPct').value : (coLSget('margin', 20));
+      const items = f.items.slice().sort((a, b) => +a.reseller_price - +b.reseller_price);
+      const srv = coSrvOf(items[0]);
+      $('#coImpBody').innerHTML = `<button type="button" id="coImpBack" class="mb-2 text-xs font-semibold text-neon">← Otro juego</button>
+        <p class="font-semibold">${esc(f.name)} <span class="text-xs text-muted">· 🌎 ${esc(f.region)}</span></p>
+        ${srv ? `<p class="mt-1 text-[11px] text-amber-300">Este juego pide el servidor de una lista (${srv.length} opciones). En la tienda el cliente lo elegirá de la lista.</p>` : ''}
+        <label class="mt-3 block text-xs text-muted">¿Dónde los pongo?
+          <select id="coImpDest" class="field mt-1 py-2 text-sm"><option value="">➕ Crear un juego nuevo</option>${games.map(p => `<option value="${esc(p.id)}" ${p.id === destSel ? 'selected' : ''}>Agregar a: ${esc(p.name)}</option>`).join('')}</select></label>
+        <div class="mt-3 flex items-end gap-3">
+          <label class="block text-xs text-muted">Tu ganancia (%)<input id="coImpPct" type="number" inputmode="decimal" min="0" step="1" value="${esc(String(pct))}" class="field mt-1 py-2 text-sm" style="width:6.5rem" /></label>
+          ${!dest ? `<label class="mb-2 flex items-center gap-2 text-xs"><input id="coImpShow" type="checkbox" /> Mostrar ya en la tienda</label>` : ''}
+        </div>
+        <div class="mt-3 flex items-center justify-between"><p class="text-xs font-semibold uppercase tracking-widest text-muted">Paquetes</p><button type="button" id="coImpAll" class="text-xs text-neon">Marcar / quitar todos</button></div>
+        <ul class="mt-2 space-y-1.5">${items.map(c => { const got = have.has(c.product_id);
+          return `<li><label class="flex items-center gap-3 rounded-xl border border-white/10 px-3 py-2 text-sm" style="${got ? 'opacity:.5' : ''}">
+            <input type="checkbox" data-impck="${esc(c.product_id)}" ${got ? 'disabled' : c.in_stock ? 'checked' : ''} />
+            <span class="min-w-0 flex-1">${esc(coShort(c, f.name))}${got ? ' <span class="text-[11px] text-emerald-300">ya está</span>' : ''}${c.in_stock ? '' : ' <span class="text-[11px] text-rose-300">agotado</span>'}<span class="block text-[11px] text-muted">Costo $${(+c.reseller_price).toFixed(2)}${c.price_updated_at ? ' · precio ' + coAgo(c.price_updated_at) : ''}</span></span>
+            <span data-impprice="${esc(c.product_id)}" class="shrink-0 text-right font-semibold"></span></label></li>`; }).join('')}</ul>
+        <button type="button" id="coImpGo" class="btn-primary mt-4 w-full rounded-xl px-4 py-3 text-sm font-bold">Importar</button>
+        <p class="mt-2 text-[11px] text-muted">Después se abre el editor para que revises nombres, precios y la imagen antes de guardar otra vez. Los paquetes agotados quedan como Agotado en la tienda.</p>`;
+      coImpPrices();
+    }
+    function coImpPrices() {
+      const pct = Math.max(0, +($('#coImpPct') || {}).value || 0);
+      let n = 0;
+      $$('#coImp [data-impprice]').forEach(el => { const c = coItem(el.dataset.impprice); if (!c) return; const pr = coPriceWith(+c.reseller_price, pct); el.innerHTML = `$${pr.toFixed(2)}<span class="block text-[10px] font-normal text-emerald-300">+$${(pr - +c.reseller_price).toFixed(2)}</span>`; });
+      $$('#coImp [data-impck]').forEach(x => { if (x.checked && !x.disabled) n++; });
+      const g = $('#coImpGo'); if (g) { g.textContent = n ? `Importar ${n} paquete(s)` : 'Marca al menos un paquete'; g.disabled = !n; }
+    }
+    function coImpDo() {
+      if (STAFF) return toast('Solo el dueño puede importar productos', 'warn');
+      const f = coFamilies().find(x => x.key === coImpFam); if (!f) return;
+      const pct = Math.max(0, +$('#coImpPct').value || 0); coLSset('margin', pct);
+      const sel = $$('#coImp [data-impck]').filter(x => x.checked && !x.disabled).map(x => coItem(x.dataset.impck)).filter(Boolean).sort((a, b) => +a.reseller_price - +b.reseller_price);
+      if (!sel.length) return;
+      const destId = $('#coImpDest').value, show = !!($('#coImpShow') && $('#coImpShow').checked);
+      const mk = c => ({ label: coShort(c, f.name), price: coPriceWith(+c.reseller_price, pct), coId: c.product_id, coCost: +(+c.reseller_price).toFixed(4), group: null, avail: c.in_stock ? null : 'out', coRegion: c.region || null });
+      let p;
+      if (destId) {
+        p = products.find(x => x.id === destId); if (!p) return;
+        const ks = Array.isArray(p.packages) ? p.packages : [], used = new Set(ks.map(k => k.id)); let nk = 1;
+        sel.forEach(c => { while (used.has('K' + nk)) nk++; const id = 'K' + nk; used.add(id); ks.push({ id, ...mk(c) }); });
+        p.packages = ks; const ok = ks.filter(k => +k.price > 0); if (ok.length) p.price = Math.min(...ok.map(k => +k.price));
+        if (!p.coSrv) p.coSrv = coSrvOf(sel[0]);
+      } else {
+        const cat = (getCats().find(c => c.type === 'juego') || {}).name || 'Recargas';
+        const next = Math.max(0, ...products.map(x => +String(x.id).split('-')[1]).filter(n => !isNaN(n))) + 1;
+        const ks = sel.map((c, i) => ({ id: 'K' + (i + 1), ...mk(c) })), tf = (sel[0].target_schema && sel[0].target_schema.length) || (sel[0].target_fields || []).length;
+        p = { id: 'P-' + String(next).padStart(3, '0'), icon: '🎮', name: f.name, cat, price: Math.min(...ks.map(k => k.price)), stock: 9999, avail: null, active: show,
+              desc: '', tag: null, img: null, kind: 'juego', needsId: true, interna: false, needsServer: tf > 1, durationDays: null, giftValue: null,
+              packages: ks, pkgIcon: null, coId: null, coCost: null, coSrv: coSrvOf(sel[0]) };
+        products.unshift(p);
+      }
+      if (!saveProducts()) return toast('No se pudo guardar: el navegador se quedó sin espacio', 'err');
+      try { renderProducts(); } catch (_) {}
+      $('#coImp').style.display = 'none';
+      toast(destId ? `Agregué ${sel.length} paquete(s) a ${p.name}` : `Creé ${p.name} con ${sel.length} paquete(s)${show ? '' : '. Quedó oculto en la tienda hasta que lo actives'}`);
+      try { openProductForm(p); } catch (_) {}
+    }
+    document.addEventListener('click', e => { const b = e.target.closest('[data-coimport]'); if (b) coImportOpen(b.dataset.coimport || null); });
+
+    // Cajas nuevas en la sección Central One
+    function coExtrasRender() {
+      renderCoBatch();
+      // (6) entregas revertidas
+      const rv = orders.filter(o => o.co && coReverted(o.co) && !o.co.revSeen);
+      const rb = $('#covRevert');
+      if (rb) rb.innerHTML = rv.length ? `<div class="kpi rounded-2xl p-4 sm:p-5" style="border:1px solid rgba(244,63,94,.45)"><p class="mb-2 text-xs font-semibold uppercase tracking-widest" style="color:#fda4af">↩️ Entregas revertidas ${rv.length}</p>
+        <ul class="space-y-2">${rv.map(o => `<li class="rounded-xl border border-white/10 p-3 text-sm"><p class="text-xs"><span class="font-mono font-semibold text-neon">${esc(o.id)}</span> <span class="text-muted">· ${esc(o.client || '')}</span></p><p class="mt-1">${esc(o.product || '')}</p>
+          <p class="mt-1 text-xs" style="color:#fda4af">Central marcó la recarga como entregada y después la revirtió${o.co.refund ? ` y te devolvió $${(+o.co.refund.amount).toFixed(2)}` : ''}. Pregúntale al cliente si le llegó.</p>
+          <div class="mt-2 flex flex-wrap" style="gap:.5rem"><button type="button" data-order="${esc(o.id)}" class="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold">Ver pedido</button><button type="button" data-corevok="${esc(o.id)}" class="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold">Ya lo revisé</button></div></li>`).join('')}</ul></div>` : '';
+      // (1) (3) (4) catálogo: importar, novedades y cambios de precio
+      const nb = $('#covNews'); if (!nb) return;
+      const log = coLSget('log', []), day = Date.now() - 86400e3;
+      const linked = new Set(products.flatMap(coLinkedIds));
+      const news = log.filter(x => x.t === 'new' && x.g), gone = log.filter(x => x.t === 'gone' && x.at > Date.now() - 7 * 86400e3);
+      const famNew = {}; news.forEach(x => { const k = x.f + '|' + x.r; (famNew[k] ||= { f: x.f, r: x.r, n: 0, at: x.at }).n++; });
+      const fams = coCat ? coFamilies() : [];
+      const famKey = (f, r) => { const x = fams.find(z => z.name === f && z.region === (r || '—')); return x ? x.key : ''; };
+      const prices = log.filter(x => x.t === 'price' && x.at > day);
+      const inPrices = new Set(prices.map(x => x.id));
+      const recent = coCat ? coCat.filter(c => linked.has(c.product_id) && !inPrices.has(c.product_id) && Date.parse(c.price_updated_at || '') > day) : [];
+      const li = 'flex items-start justify-between gap-3 border-t border-white/5 py-2 text-sm first:border-0';
+      const nNew = Object.keys(famNew).length;
+      nb.innerHTML = `<div class="kpi rounded-2xl p-4 sm:p-5">
+        <div class="flex items-center justify-between gap-2"><p class="text-xs font-semibold uppercase tracking-widest text-muted">Catálogo de Central</p><button type="button" data-coimport="" class="shrink-0 rounded-xl border border-neon/40 px-3 py-2 text-xs font-semibold text-neon">📥 Importar juego</button></div>
+        <p class="mt-1 text-[11px] text-muted">${coCat ? `${coCat.length} productos cargados.` : 'Toca Actualizar para cargar el catálogo.'} Importar crea el juego con todos sus paquetes, costos y vínculos de una vez.</p>
+        ${prices.length || recent.length ? `<details class="mt-3" open><summary class="cursor-pointer text-sm font-semibold">💲 Cambios de precio en tus juegos (24 h) <b class="text-neon">${prices.length + recent.length}</b></summary><ul class="mt-1">
+          ${prices.map(x => `<li class="${li}"><span class="min-w-0">${esc(x.n)} <span class="text-[11px] text-muted">· ${esc(x.r || '—')}</span><span class="block text-[11px] text-muted">${x.when ? 'Central lo cambió ' + coAgo(x.when) : 'Lo noté ' + coAgo(x.at)}</span></span><span class="shrink-0 text-right text-xs">$${(+x.prev).toFixed(2)} → <b style="color:${x.p > x.prev ? '#fda4af' : '#6ee7b7'}">$${(+x.p).toFixed(2)}</b></span></li>`).join('')}
+          ${recent.map(c => `<li class="${li}"><span class="min-w-0">${esc(c.display_name || c.name)} <span class="text-[11px] text-muted">· ${esc(c.region || '—')}</span><span class="block text-[11px] text-muted">Central lo cambió ${coAgo(c.price_updated_at)}</span></span><span class="shrink-0 text-xs">ahora <b>$${(+c.reseller_price).toFixed(2)}</b></span></li>`).join('')}
+        </ul></details>` : ''}
+        ${nNew ? `<details class="mt-3"><summary class="cursor-pointer text-sm font-semibold">🆕 Nuevo en Central (30 días) <b class="text-neon">${nNew}</b></summary><ul class="mt-1">
+          ${Object.values(famNew).sort((a, b) => b.at - a.at).slice(0, 40).map(x => { const k = famKey(x.f, x.r); return `<li class="${li}"><span class="min-w-0"><b>${esc(x.f)}</b> <span class="text-[11px] text-muted">· 🌎 ${esc(x.r || '—')}</span><span class="block text-[11px] text-muted">${x.n} paquete(s) nuevo(s) · ${coAgo(x.at)}</span></span>${k ? `<button type="button" data-coimport="${esc(k)}" class="shrink-0 rounded-lg border border-neon/40 px-3 py-1.5 text-xs font-semibold text-neon">Importar</button>` : ''}</li>`; }).join('')}
+        </ul></details>` : ''}
+        ${gone.length ? `<details class="mt-3" ${gone.some(x => x.mine) ? 'open' : ''}><summary class="cursor-pointer text-sm font-semibold">🚫 Retirados o pausados por Central (7 días) <b class="text-neon">${gone.length}</b></summary><ul class="mt-1">
+          ${gone.slice(0, 40).map(x => `<li class="${li}"><span class="min-w-0">${esc(x.n)} <span class="text-[11px] text-muted">· ${esc(x.r || '—')}</span>${x.mine ? '<span class="block text-[11px]" style="color:#fda4af">Lo tenías vinculado: búscale reemplazo</span>' : ''}</span><span class="shrink-0 text-[11px] text-muted">${coAgo(x.at)}</span></li>`).join('')}
+        </ul></details>` : ''}
+        ${!coLSget('seen', null) ? '<p class="mt-2 text-[11px] text-muted">Desde la próxima carga del catálogo te aviso qué productos agrega o quita Central.</p>' : ''}
+        ${log.length ? '<button type="button" id="covNewsClr" class="mt-2 text-[11px] text-muted underline">Borrar novedades</button>' : ''}
+      </div>`;
+    }
+    document.addEventListener('click', e => { if (!e.target.closest('#covNewsClr')) return; if (!confirm('¿Borrar la lista de novedades y cambios de precio?')) return; coLSset('log', []); renderCoView(); });
     const capCache = {};
     async function getCapture(id) {
       if (capCache[id]) return capCache[id];
