@@ -1629,7 +1629,7 @@ window.NR_FIREBASE = {
       { id: 'giftcards', name: 'Gift Cards', icon: '🎁', type: 'gift' }, { id: 'software', name: 'Software', icon: '💻', type: 'otro' },
     ];
     const legacyKind = n => /stream/i.test(n) ? 'streaming' : /gift/i.test(n) ? 'gift' : /recarga|juego|game/i.test(n) ? 'juego' : 'otro';
-    const storeCats = () => { const c = ((PUB && PUB.settings) || DB.get('settings', {}) || {}).categories; return Array.isArray(c) && c.length ? c : DEFAULT_CATS; };
+    const storeCats = () => { const c = ((PUB && PUB.settings) || DB.get('settings', null) || (typeof SNAP !== 'undefined' && SNAP && SNAP.settings) || {}).categories; return Array.isArray(c) && c.length ? c : DEFAULT_CATS; };
     const catInfo = name => storeCats().find(c => c.name === name);
     const kindOfP = p => p.kind || (catInfo(p.cat) || {}).type || legacyKind(String(p.cat || ''));
     /* Copia del catálogo guardada en el teléfono: la tienda abre al instante con tus productos reales
@@ -2467,7 +2467,8 @@ const GAME_INFO = [
       $('#gmLCuenta').classList.toggle('hidden', game.lmode !== 'cuenta'); $('#gmLGift').classList.toggle('hidden', game.lmode !== 'gift');
       $('#gmBuy').disabled = soldOut && p.kind === 'juego';
       $('#gmBuy').textContent = soldOut && p.kind === 'juego' ? avLabel(p) : soldOut ? (waitAsked(p.id) ? '✓ Te avisaremos cuando haya' : '🔔 Avísame cuando haya') : 'Comprar ahora';
-      const groups = [...new Set(p.pkgs.map(v => v.pkgGroup || 'Recargas'))];
+      const GORD = ['Diamantes', 'Recargas', 'Tarjetas y Pases', 'Pase de Nivel'], gi = g => { const i = GORD.indexOf(g); return i < 0 ? 99 : i; };
+      const groups = [...new Set(p.pkgs.map(v => v.pkgGroup || 'Recargas'))].sort((a, b) => gi(a) - gi(b));
       if (!groups.includes(game.tab)) game.tab = (k && k.pkgGroup) || groups[0];
       const shown = groups.length > 1 ? p.pkgs.filter(v => (v.pkgGroup || 'Recargas') === game.tab) : p.pkgs;
       $('#gmTabs').innerHTML = groups.length > 1 ? `<div class="flex gap-1 overflow-x-auto rounded-2xl border border-white/10 p-1">${groups.map(g => `<button type="button" data-pktab="${esc(g)}" class="shrink-0 rounded-xl px-3 py-2 text-[13px] font-semibold transition ${g === game.tab ? 'bg-neon/15 text-neon' : 'text-neutral-300'}">${esc(g)}</button>`).join('')}</div>` : '';

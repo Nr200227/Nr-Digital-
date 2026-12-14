@@ -2608,7 +2608,7 @@ window.NR_FIREBASE = {
     };
     function renderPk() {
       const named = pkDraft.filter(k => String(k.label || '').trim());
-      const groups = [...new Set(named.map(pkgGroupOf))];
+      const groups = [...new Set(named.map(pkgGroupOf))].sort((a, b) => { const i = PKG_GROUPS.indexOf(a), j = PKG_GROUPS.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
       $('#pkList').innerHTML = coRegionWarn() + (named.length > 1 ? `<li class="rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
         + (pkDraft.length ? pkDraft.map((k, i) => {
         const x = k.coId && coCat ? coCat.find(c => c.product_id === k.coId) : null;
