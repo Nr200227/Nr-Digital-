@@ -139,6 +139,56 @@
     .pf-step { display: flex; align-items: center; gap: .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #d4d4d4; }
     .pf-step > span:first-child { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 999px; background: rgba(0,102,255,.2); color: #00F0FF; font-size: .75rem; }
     .pf-box { border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.02); border-radius: 1rem; padding: 1rem; }
+
+    /* Ventanas ordenadas: cabecera y botones fijos, contenido con scroll */
+    .mx-sheet { display: flex; flex-direction: column; max-height: 92vh; max-height: 92dvh; padding: 0 !important; overflow: hidden; }
+    .mx-head { flex: none; padding: 1rem 1.25rem .8rem; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .mx-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 1rem 1.25rem 1.25rem; -webkit-overflow-scrolling: touch; }
+    .mx-foot { flex: none; padding: .75rem 1.25rem; border-top: 1px solid rgba(255,255,255,.08); background: rgba(5,5,10,.55); }
+    @media (min-width: 640px) { .mx-head { padding: 1.25rem 1.75rem .9rem; } .mx-body { padding: 1.25rem 1.75rem 1.5rem; } .mx-foot { padding: .9rem 1.75rem; } }
+    .pf-sheet { max-width: 32rem; } .om-sheet { max-width: 42rem; }
+    .pf-tabs { display: flex; gap: .4rem; margin-top: .8rem; overflow-x: auto; scrollbar-width: none; }
+    .pf-tabs::-webkit-scrollbar { display: none; }
+    .pf-tab { flex: none; display: inline-flex; align-items: center; gap: .35rem; padding: .5rem .85rem; border-radius: .75rem; border: 1px solid rgba(255,255,255,.08); font-size: .8rem; font-weight: 600; color: #a3a3a3; white-space: nowrap; }
+    .pf-tab.on { color: #00F0FF; border-color: rgba(0,240,255,.45); background: rgba(0,240,255,.08); }
+    .pf-tab-n { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.25rem; padding: 0 .3rem; border-radius: 999px; background: rgba(0,240,255,.18); color: #00F0FF; font-size: .7rem; }
+    .pk-row { border: 1px solid rgba(255,255,255,.1); border-radius: .75rem; }
+    .pk-sum { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .6rem .75rem; text-align: left; }
+    .pk-sum-n { flex: 1; min-width: 0; font-size: .875rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pk-sum-m { display: block; margin-top: .1rem; font-size: .7rem; font-weight: 400; color: #a3a3a3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pk-sum-p { flex: none; font-size: .9rem; font-weight: 700; }
+    .pk-chev { flex: none; color: #a3a3a3; font-size: .8rem; }
+    .om-sum { border: 1px solid rgba(0,240,255,.25); background: rgba(0,240,255,.03); border-radius: 1rem; padding: 1rem; }
+    .om-ids { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin-top: .6rem; padding: .5rem .7rem; border-radius: .75rem; background: rgba(255,255,255,.05); font-size: .75rem; color: #a3a3a3; }
+    .om-ids b { font-family: ui-monospace, monospace; font-size: 1rem; color: #fff; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
+    .om-cp { display: inline-grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: .5rem; border: 1px solid rgba(0,240,255,.4); color: #00F0FF; }
+    .om-kv { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: .8rem; }
+    .om-kv > div { min-width: 0; }
+    .om-kv span { display: block; font-size: .66rem; text-transform: uppercase; letter-spacing: .08em; color: #a3a3a3; }
+    .om-kv b { font-size: .875rem; overflow-wrap: anywhere; }
+    .om-kv small { display: block; font-size: .72rem; color: #a3a3a3; }
+    .om-sec { margin-top: .75rem; border: 1px solid rgba(255,255,255,.1); border-radius: 1rem; background: rgba(255,255,255,.015); }
+    .om-sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: .5rem; padding: .8rem 1rem; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #a3a3a3; }
+    .om-sec > summary::-webkit-details-marker { display: none; }
+    .om-sec > summary .om-chev { margin-left: auto; font-style: normal; transition: transform .2s; }
+    .om-sec[open] > summary { color: #e5e5e5; }
+    .om-sec[open] > summary .om-chev { transform: rotate(180deg); }
+    .om-sec-b { padding: 0 1rem 1rem; }
+    .om-sec-b > :first-child { margin-top: 0 !important; }
+    .om-foot { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .om-foot { flex-wrap: nowrap; }
+    .om-foot button { flex: 1 1 0; min-width: 0; justify-content: center; }
+    .om-foot .om-more { flex: 0 0 3rem; padding-left: 0 !important; padding-right: 0 !important; }
+    .om-kv .om-wide { grid-column: 1 / -1; }
+    @media (min-width: 1024px) {
+      .pf-sheet { max-width: 46rem; }
+      .pf-sheet #pkList { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .5rem; align-items: start; }
+      .pf-sheet #pkList > * { margin-top: 0 !important; }
+      .pf-sheet #pkList > .pk-wide { grid-column: 1 / -1; }
+      .om-sheet { max-width: 64rem; }
+      .om-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 1rem; align-items: start; }
+      .om-grid > div > :first-child, .om-grid #omCo > div { margin-top: 0 !important; }
+    }
     .pf-type { display: flex; flex-direction: column; align-items: flex-start; gap: .15rem; text-align: left; padding: .8rem .9rem; border-radius: 1rem; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.02); transition: all .2s; }
     .pf-type b { font-size: .9rem; color: #fff; }
     .pf-type small { font-size: .7rem; line-height: 1.2; color: #8a8f98; }
@@ -319,10 +369,10 @@
         <a href="#" data-view="giftcards" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="gift" class="h-5 w-5"></i>Gift Cards</a>
         <a href="#" data-view="cupones" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="tag" class="h-5 w-5"></i>Ofertas y cupones</a>
         <a href="#" data-view="resenas" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="message-circle" class="h-5 w-5"></i>Reseñas<span id="reviewBadge" class="ml-auto hidden rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-400">0</span></a>
-        <a href="#" data-view="vip" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><span class="grid h-5 w-5 place-items-center text-base leading-none">👑</span>Club VIP y sorteo</a>
+        <a href="#" data-view="vip" style="display:none" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><span class="grid h-5 w-5 place-items-center text-base leading-none">👑</span>Club VIP y sorteo</a>
         <a href="#" data-view="vencimientos" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="calendar-clock" class="h-5 w-5"></i>Vencimientos<span id="svBadge" class="ml-auto hidden rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-bold text-amber-400">0</span></a>
         <a href="#" data-view="facturas" class="owner-only nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><span class="grid h-5 w-5 place-items-center text-base" style="line-height:1">🧾</span>Facturar</a>
-        <a href="#" data-view="publicidad" class="owner-only nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><span class="grid h-5 w-5 place-items-center text-base" style="line-height:1">🎨</span>Publicidad</a>
+        <a href="#" data-view="publicidad" style="display:none" class="owner-only nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><span class="grid h-5 w-5 place-items-center text-base" style="line-height:1">🎨</span>Publicidad</a>
         <a href="#" data-view="finanzas" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="credit-card" class="h-5 w-5"></i>Finanzas / Ingresos</a>
         <a href="#" data-view="monitor" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="gauge" class="h-5 w-5"></i>Monitor Bs<span class="ml-auto rounded-full bg-neon/10 px-2 py-0.5 text-[10px] font-bold text-neon">PRIVADO</span></a>
         <a href="#" data-view="config" class="nav-item flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-white/5 hover:text-white"><i data-lucide="settings" class="h-5 w-5"></i>Configuración</a>
@@ -516,6 +566,7 @@
             </div>
             <p class="text-xs text-muted">Los clientes también pueden pasar los banners con las flechas, los puntos o deslizando con el dedo.</p>
           </div>
+          <div id="ppCard" class="owner-only panel rounded-2xl p-5 sm:p-6"></div>
           <div id="bannerList" class="grid gap-5 md:grid-cols-2 2xl:grid-cols-3"></div>
         </section>
 
@@ -752,6 +803,7 @@
             <p id="monUpdated" class="text-xs text-muted"></p>
           </div>
 
+          <div id="rateCard" class="kpi rounded-2xl p-5 sm:p-6"></div>
           <div class="grid gap-6 xl:grid-cols-[300px_1fr]">
             <!-- Control de tasa -->
             <div class="kpi space-y-5 rounded-2xl p-5 sm:p-6">
@@ -902,40 +954,31 @@
        MODAL · PRODUCTO
   ============================================================= -->
   <div id="productModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-    <form id="productForm" class="glass fade-in max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl p-5 shadow-glow-lg sm:p-7" novalidate>
-      <div class="flex items-center justify-between">
+    <form id="productForm" class="glass fade-in mx-sheet pf-sheet w-full rounded-3xl shadow-glow-lg" novalidate>
+      <div class="mx-head"><div class="flex items-center justify-between">
         <h3 id="productModalTitle" class="font-display text-xl font-bold">Nuevo producto</h3>
         <button type="button" data-close="productModal" aria-label="Cerrar" class="rounded-lg p-1.5 text-muted hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
       </div>
-
+        <div id="pfTabs" class="pf-tabs" role="tablist">
+          <button type="button" data-pftab="basic" class="pf-tab on">📝 Básico</button>
+          <button type="button" data-pftab="media" class="pf-tab">🖼️ Imagen</button>
+          <button type="button" data-pftab="opts" id="pfTabOpts" class="pf-tab">Paquetes</button>
+          <button type="button" data-pftab="co" id="pfTabCo" class="pf-tab"><i class="co-ic" aria-hidden="true"></i> Central</button>
+        </div>
+      </div>
+      <div id="pfBody" class="mx-body">
+      <div data-pfp="basic">
       <!-- 1 · Tipo de producto -->
-      <p class="pf-step mt-5"><span>1</span>¿En qué categoría va?</p>
+      <p class="pf-step"><span>1</span>¿En qué categoría va?</p>
       <select id="pfCat" class="hidden"></select>
       <div id="pfTypes" class="mt-3 grid grid-cols-2 gap-2.5"></div>
 
       <!-- 2 · Información -->
       <p class="pf-step mt-6"><span>2</span>Información del producto</p>
       <div class="pf-box mt-3 space-y-4">
-        <div class="flex items-center gap-4">
-          <div id="pfImgPreview" class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-dashed border-white/15 bg-white/[.03] text-muted"></div>
-          <div class="min-w-0 space-y-2">
-            <p class="text-sm font-medium">Imagen <span class="text-xs font-normal text-muted">(cuadrada, llena el cuadro de la tienda)</span></p>
-            <div class="flex flex-wrap gap-2">
-              <label class="relative cursor-pointer overflow-hidden rounded-lg border border-neon/40 px-3 py-1.5 text-xs font-semibold text-neon transition hover:bg-neon/10">Subir imagen<input id="pfImgInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
-              <button type="button" id="pfImgAdjust" class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-neutral-200 hover:text-white">Ajustar</button>
-              <button type="button" id="pfImgRemove" class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-muted hover:text-white">Quitar</button>
-            </div>
-          </div>
-        </div>
         <div class="grid grid-cols-[72px_1fr] gap-3">
           <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Icono</span><input id="pfIcon" maxlength="4" class="field text-center text-2xl" value="💎" /></label>
           <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Nombre *</span><input id="pfName" class="field" placeholder="Ej. Free Fire · 1060 Diamantes" /></label>
-        </div>
-        <div class="block text-sm">
-          <div class="mb-1.5 flex items-center justify-between gap-2"><span class="text-neutral-300">Descripción <span class="text-muted">(la ve el cliente)</span></span>
-            <button type="button" id="pfDescGen" class="rounded-lg border border-neon/40 px-2.5 py-1 text-xs font-semibold text-neon hover:bg-neon/10">✨ Generar</button></div>
-          <textarea id="pfDesc" rows="5" class="field leading-relaxed" placeholder="Ej. Entrega inmediata a tu ID"></textarea>
-          <p class="mt-1 text-xs text-muted">Deja una línea en blanco para separar párrafos. "✨ Generar" escribe una descripción según el juego.</p>
         </div>
         <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Etiqueta <span class="text-muted">(opcional)</span></span><input id="pfTag" maxlength="14" class="field" placeholder="Ej. Nuevo, Oferta, Más vendido" /></label>
       </div>
@@ -948,16 +991,47 @@
         <label id="pfStockBox" class="block text-sm"><span class="mb-1.5 block text-neutral-300">Stock *</span><input id="pfStock" type="number" inputmode="numeric" min="0" step="1" class="field" placeholder="0" /></label>
       </div>
 
+      <!-- Visibilidad -->
+      <label class="mt-6 flex cursor-pointer items-center justify-between rounded-xl border border-white/10 px-4 py-3">
+        <span class="text-sm"><span class="block font-medium">Mostrar en la tienda</span><span class="text-xs text-muted">Apágalo para ocultarlo sin borrarlo</span></span>
+        <input id="pfActive" type="checkbox" class="peer sr-only" checked />
+        <span class="switch shrink-0" id="pfSwitch"></span>
+      </label>
+      </div>
+      <div data-pfp="media" style="display:none">
+      <p class="pf-step"><span>🖼️</span>Imagen y descripción</p>
+      <div class="pf-box mt-3 space-y-4">
+        <div class="flex items-center gap-4">
+          <div id="pfImgPreview" class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl border border-dashed border-white/15 bg-white/[.03] text-muted"></div>
+          <div class="min-w-0 space-y-2">
+            <p class="text-sm font-medium">Imagen <span class="text-xs font-normal text-muted">(cuadrada, llena el cuadro de la tienda)</span></p>
+            <div class="flex flex-wrap gap-2">
+              <label class="relative cursor-pointer overflow-hidden rounded-lg border border-neon/40 px-3 py-1.5 text-xs font-semibold text-neon transition hover:bg-neon/10">Subir imagen<input id="pfImgInput" type="file" accept="image/*,.jpg,.jpeg,.png,.webp" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>
+              <button type="button" id="pfImgAdjust" class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-neutral-200 hover:text-white">Ajustar</button>
+              <button type="button" id="pfImgRemove" class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-muted hover:text-white">Quitar</button>
+            </div>
+          </div>
+        </div>
+        <div class="block text-sm">
+          <div class="mb-1.5 flex items-center justify-between gap-2"><span class="text-neutral-300">Descripción <span class="text-muted">(la ve el cliente)</span></span>
+            <button type="button" id="pfDescGen" class="rounded-lg border border-neon/40 px-2.5 py-1 text-xs font-semibold text-neon hover:bg-neon/10">✨ Generar</button></div>
+          <textarea id="pfDesc" rows="5" class="field leading-relaxed" placeholder="Ej. Entrega inmediata a tu ID"></textarea>
+          <p class="mt-1 text-xs text-muted">Deja una línea en blanco para separar párrafos. "✨ Generar" escribe una descripción según el juego.</p>
+        </div>
+      </div>
+      </div>
+      <div data-pfp="opts" style="display:none">
       <!-- 4 · Opciones según el tipo -->
-      <p class="pf-step mt-6"><span>4</span><span id="pfOptTitle">Opciones</span></p>
+      <p class="pf-step"><span>4</span><span id="pfOptTitle">Opciones</span></p>
       <div class="pf-box mt-3 border-neon/25">
         <div data-pfopt="juego" class="space-y-4">
           <div>
             <div class="flex items-center justify-between gap-2">
               <p class="text-sm font-medium">💎 Paquetes <span class="text-xs font-normal text-muted">(cantidad y precio)</span></p>
-              <button type="button" id="pkAdd" class="rounded-lg border border-neon/40 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">+ Agregar</button>
+              <button type="button" id="pkAdd" style="white-space:nowrap" class="shrink-0 rounded-lg border border-neon/40 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">+ Agregar</button>
             </div>
             <p class="mt-1 text-xs text-muted">Ej. "100 Diamantes" a $1.00. El cliente elige el paquete y ve el precio en dólares y en bolívares según tu tasa.</p>
+            <ul id="pkList" class="mt-3 space-y-2"></ul>
             <div class="mt-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
               <div class="flex items-center gap-3">
                 <div id="pkIconPreview" class="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-neon-blue/10 text-2xl ring-1 ring-neon/25"></div>
@@ -969,7 +1043,6 @@
                 <button type="button" id="pkIconClear" class="rounded-lg border border-white/10 px-3 py-1.5 text-xs text-muted hover:text-white">Usar foto del juego</button>
               </div>
             </div>
-            <ul id="pkList" class="mt-3 space-y-2"></ul>
           </div>
           <label class="flex cursor-pointer items-center justify-between gap-3 border-t border-white/10 pt-4">
             <span class="text-sm"><span class="block font-medium">🎮 Pedir ID de jugador</span><span class="text-xs text-muted">El cliente escribe su ID al comprar para que le recargues</span></span>
@@ -1000,8 +1073,10 @@
         </div>
       </div>
 
+      </div>
+      <div data-pfp="co" style="display:none">
       <!-- Central One -->
-      <div id="pfCo" class="mt-5 rounded-xl border border-white/10 p-4">
+      <div id="pfCo" class="rounded-xl border border-white/10 p-4">
         <div class="flex items-center justify-between gap-3">
           <span class="text-sm"><span class="block font-medium"><i class="co-ic" aria-hidden="true"></i> Central One</span><span class="text-xs text-muted">Elige qué producto de Central One se compra al despachar</span></span>
           <button type="button" id="pfCoLoad" class="shrink-0 rounded-lg border border-neon/30 px-3 py-1.5 text-xs font-semibold text-neon hover:bg-neon/10">Cargar catálogo</button>
@@ -1009,16 +1084,14 @@
         <div id="pfCoBody" class="mt-3 space-y-2 text-sm"></div>
       </div>
 
-      <!-- Visibilidad -->
-      <label class="mt-5 flex cursor-pointer items-center justify-between rounded-xl border border-white/10 px-4 py-3">
-        <span class="text-sm"><span class="block font-medium">Mostrar en la tienda</span><span class="text-xs text-muted">Apágalo para ocultarlo sin borrarlo</span></span>
-        <input id="pfActive" type="checkbox" class="peer sr-only" checked />
-        <span class="switch shrink-0" id="pfSwitch"></span>
-      </label>
-      <p id="pfError" class="mt-4 hidden rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300"></p>
-      <div class="mt-6 grid grid-cols-2 gap-3">
+      </div>
+      </div>
+      <div class="mx-foot">
+      <p id="pfError" class="mb-2 hidden rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300"></p>
+      <div class="grid grid-cols-2 gap-3">
         <button type="button" data-close="productModal" class="rounded-xl border border-white/10 py-3 text-sm font-semibold text-neutral-300 hover:bg-white/5">Cancelar</button>
         <button type="submit" class="btn-primary rounded-xl py-3 text-sm font-semibold">Guardar producto</button>
+      </div>
       </div>
     </form>
   </div>
@@ -1232,12 +1305,13 @@
 
   <!-- MODAL · DETALLE DE PEDIDO -->
   <div id="orderModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-    <div class="glass fade-in max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 shadow-glow-lg sm:p-7">
-      <div class="flex items-start justify-between gap-4">
-        <div><p class="text-xs uppercase tracking-widest text-muted">Pedido</p><h3 id="omCode" class="font-mono text-2xl font-bold text-neon"></h3></div>
+    <div class="glass fade-in mx-sheet om-sheet w-full rounded-3xl shadow-glow-lg">
+      <div class="mx-head flex items-start justify-between gap-4">
+        <div class="min-w-0"><p class="text-xs uppercase tracking-widest text-muted">Pedido</p><div class="flex flex-wrap items-center gap-2"><h3 id="omCode" class="font-mono text-2xl font-bold text-neon"></h3><span id="omStat"></span></div></div>
         <button type="button" data-close="orderModal" aria-label="Cerrar" class="rounded-lg p-1.5 text-muted hover:text-white"><i data-lucide="x" class="h-5 w-5"></i></button>
       </div>
-      <div id="omBody" class="mt-5"></div>
+      <div id="omBody" class="mx-body"></div>
+      <div id="omFoot" class="mx-foot" style="display:none"></div>
     </div>
   </div>
 
@@ -1997,6 +2071,9 @@ window.NR_FIREBASE = {
 
     /* ---------- Navegación ---------- */
     function showView(name) {
+      if (name === 'banners') setTimeout(() => { try { renderPopupCard(); } catch (e) { console.warn(e); } }, 0);
+      if (name === 'monitor') setTimeout(() => { try { ratesLoad(); } catch (e) { console.warn(e); } }, 0);
+      if (name === 'vip' || name === 'publicidad') name = 'dashboard';   // secciones quitadas
       if (STAFF && !Object.keys(STAFF_VIEWS).some(v => can(STAFF_VIEWS[v]))) { $$('.view').forEach(v => v.classList.add('hidden')); toast('Tu cuenta todavía no tiene permisos. Avísale al dueño.', 'warn'); return; }
       if (STAFF && !(STAFF_VIEWS[name] && can(STAFF_VIEWS[name]))) name = staffHome();
       if (name === 'monitor') monLoad();
@@ -2440,6 +2517,7 @@ window.NR_FIREBASE = {
       if (AUTO_ICONS.includes($('#pfIcon').value.trim())) $('#pfIcon').value = t.pIcon;
       if (fresh) { $('#pfNeedsId').checked = kind === 'juego'; syncIdSwitch(); $('#pfInterna').checked = false; syncIntSwitch(); }
       if (kind === 'juego') syncPkPrice(); else { $('#pfPrice').disabled = false; $('#pfPriceLbl').textContent = 'Precio (USD) *'; }
+      try { pfTabsSync(); } catch (_) {}
     }
     /* ---------- Mis categorías ---------- */
     let cfEdit = null, cfType = 'juego', cfAfter = null;
@@ -2593,27 +2671,46 @@ window.NR_FIREBASE = {
       const order = ['', 'soon', 'out', 'off'];
       k.avail = order[(order.indexOf(k.avail || '') + 1) % order.length] || null; renderPk();
     });
-    function pkgGroupAuto(label) {
+    /* Pestañas de paquetes: cada juego usa su propia moneda (Diamantes, Oro, UC, Robux…) */
+    const PKG_CUR = [[/diamant|diamond/, 'Diamantes'], [/\buc\b|unknown cash/, 'UC'], [/\boro\b|\bgolds?\b/, 'Oro'], [/robux/, 'Robux'], [/cristal|crystal|genesis|primogem|polychrome|monocromo/, 'Cristales'],
+      [/\bcp\b|cod points/, 'CP'], [/\bvp\b|valorant points/, 'VP'], [/token/, 'Tokens'], [/\bgemas?\b|\bgems?\b/, 'Gemas'], [/moneda|\bcoins?\b/, 'Monedas'], [/cr[eé]ditos?|credits?/, 'Créditos'],
+      [/\bpuntos?\b|\bpoints?\b/, 'Puntos'], [/\bcupones?\b|vouchers?/, 'Cupones'], [/\bshells?\b|conchas?/, 'Conchas'], [/\blunas?\b|moon/, 'Lunas']];
+    const PKG_GAME = [[/free ?fire/, 'Diamantes'], [/mobile ?le[gy]end|mlbb/, 'Diamantes'], [/blood ?stri[ck]e?r?/, 'Oro'], [/pubg/, 'UC'], [/roblox/, 'Robux'],
+      [/genshin|honkai|zenless|wuthering/, 'Cristales'], [/call of duty|\bcod\b|warzone/, 'CP'], [/valorant/, 'VP'], [/honor of kings/, 'Tokens'], [/clash|brawl stars/, 'Gemas'], [/delta force/, 'Monedas']];
+    const PKG_FIXED = ['Recargas', 'Tarjetas y Pases', 'Pase de Nivel'];
+    function pkgGroupAuto(label) {   // null = solo números: se decide con el resto de paquetes del juego
       const t = String(label || '').toLowerCase();
       if (/pase de nivel|level ?up|subida de nivel/.test(t)) return 'Pase de Nivel';
       if (/tarjeta|semanal|mensual|membres|\bpase\b|\bpass\b|weekly|monthly|booyah/.test(t)) return 'Tarjetas y Pases';
-      if (/diamant|diamond/.test(t)) return 'Diamantes';
+      for (const [re, g] of PKG_CUR) if (re.test(t)) return g;
+      if (!/\d/.test(t)) return 'Recargas';
+      const m = t.match(/^[\s\d.,+x×]+([a-záéíóúñ]{3,})/i);
+      if (m && !/^(de|del|con|mas|más|bonus|bono|extra)$/.test(m[1])) return m[1][0].toUpperCase() + m[1].slice(1);
+      return null;
+    }
+    function pkgGameCur(list, game) {   // la moneda del juego: la que más se repite en sus paquetes, o la conocida por el nombre
+      const n = {};
+      (list || []).forEach(x => { const g = x.group || pkgGroupAuto(x.label); if (g && !PKG_FIXED.includes(g)) n[g] = (n[g] || 0) + 1; });
+      const best = Object.keys(n).sort((a, b) => n[b] - n[a])[0]; if (best) return best;
+      const t = String(game || '').toLowerCase(); for (const [re, g] of PKG_GAME) if (re.test(t)) return g;
       return 'Recargas';
     }
-    // Paquetes que solo tienen números ("200 + 20") van con la moneda del juego, no aparte en "Recargas"
-    const pkgGroupOf = k => {
-      const g = k.group || pkgGroupAuto(k.label);
-      if (g !== 'Recargas' || k.group) return g;
-      return pkDraft.some(x => (x.group || pkgGroupAuto(x.label)) === 'Diamantes') ? 'Diamantes' : g;
-    };
+    function pkgGroupIn(k, list, game) { return k.group || pkgGroupAuto(k.label) || pkgGameCur(list, game); }
+    const pkgGroupRank = g => g === 'Recargas' ? 1 : g === 'Tarjetas y Pases' ? 2 : g === 'Pase de Nivel' ? 3 : 0;
+    const pkgGroupOf = k => pkgGroupIn(k, pkDraft, ($('#pfName') || {}).value);
+    function pkgGroupOpts() {   // opciones del chip 🗂️: automático, la moneda de este juego y los grupos fijos
+      const cur = [...new Set([pkgGameCur(pkDraft, ($('#pfName') || {}).value), ...pkDraft.map(x => x.group || pkgGroupAuto(x.label)).filter(g => g && !PKG_FIXED.includes(g))])].filter(g => g !== 'Recargas');
+      return [null, ...cur, ...PKG_FIXED];
+    }
     function renderPk() {
       const named = pkDraft.filter(k => String(k.label || '').trim());
-      const groups = [...new Set(named.map(pkgGroupOf))].sort((a, b) => { const i = PKG_GROUPS.indexOf(a), j = PKG_GROUPS.indexOf(b); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
-      $('#pkList').innerHTML = coRegionWarn() + (named.length > 1 ? `<li class="rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
+      const groups = [...new Set(named.map(pkgGroupOf))].sort((a, b) => pkgGroupRank(a) - pkgGroupRank(b));
+      $('#pkList').innerHTML = coRegionWarn() + (named.length > 1 ? `<li class="pk-wide rounded-lg bg-white/[.03] px-3 py-2 text-[11px] text-muted">${groups.length > 1 ? `En la tienda saldrá con pestañas: <b class="text-white">${groups.map(esc).join(' · ')}</b>` : 'En la tienda saldrá como una sola lista'}</li>` : '')
         + (pkDraft.length ? pkDraft.map((k, i) => {
         const x = k.coId && coCat ? coCat.find(c => c.product_id === k.coId) : null;
         const coTxt = '<i class="co-ic" aria-hidden="true"></i> ' + (x ? `${esc((x.display_name || x.name))} · 🌎 ${esc(x.region || '—')}` : k.coId ? 'Vinculado a Central One' + (k.coRegion ? ' · 🌎 ' + esc(k.coRegion) : '') : 'Sin Central One');
-        return `<li class="rounded-xl border border-white/10 p-2.5">
+        if (!pkOpen.has(i)) return `<li class="pk-row"><button type="button" data-pkopen="${i}" class="pk-sum"><span class="pk-sum-n">${esc(String(k.label || '').trim()) || '<span class="text-muted">Sin nombre</span>'}<span class="pk-sum-m">${k.coId ? '<i class="co-ic" aria-hidden="true"></i> ' : ''}${pkShort(k).replace(/^ · /, '')}${pkShort(k) ? ' · ' : ''}🗂️ ${esc(pkgGroupOf(k))}${k.avail ? ' · ' + PK_AV[k.avail][0] : ''}</span></span><span class="pk-sum-p">${+k.price > 0 ? '$' + (+k.price).toFixed(2) : '<span class="text-rose-300">sin precio</span>'}</span><span class="pk-chev">✎</span></button></li>`;
+        return `<li class="rounded-xl border p-2.5" style="border-color:rgba(0,240,255,.35)">
           <div style="display:flex;gap:.5rem;align-items:center">
             <input data-pk="${i}" data-pkk="label" value="${esc(k.label || '')}" placeholder="Ej. 100 Diamantes" class="field py-2 text-sm" style="flex:1;min-width:0" />
             <button type="button" data-pkdel="${i}" aria-label="Quitar paquete" class="grid place-items-center rounded-lg border border-white/10 text-muted hover:border-rose-500/50 hover:text-rose-300" style="width:38px;height:38px;flex:none">✕</button>
@@ -2628,10 +2725,11 @@ window.NR_FIREBASE = {
             <button type="button" data-pkav="${i}" class="rounded-full border px-2.5 py-1" style="${PK_AV[k.avail || ''][1]}">${PK_AV[k.avail || ''][0]}</button>
             <button type="button" data-copick data-copk="${i}" class="min-w-0 max-w-full truncate rounded-full border px-2.5 py-1 ${k.coId ? 'border-neon/40 text-neon' : 'border-white/10 text-muted'}">${coTxt}</button>
           </div>
-        </li>`; }).join('') : '<li class="rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-muted">Sin paquetes: se vende como un solo producto con el precio de arriba.</li>');
-      syncPkPrice(); if (typeof renderCoPf === 'function') renderCoPf();
+          <button type="button" data-pkopen="${i}" class="mt-2 w-full rounded-lg border border-white/10 py-1.5 text-xs font-semibold text-neutral-300">Listo ▴</button>
+        </li>`; }).join('') : '<li class="pk-wide rounded-xl border border-dashed border-white/10 px-3 py-3 text-center text-xs text-muted">Sin paquetes: se vende como un solo producto con el precio de arriba.</li>');
+      syncPkPrice(); if (typeof renderCoPf === 'function') renderCoPf(); pfTabsSync();
     }
-    $('#pkAdd').addEventListener('click', () => { pkDraft.push({ id: null, label: '', price: '' }); renderPk(); const ins = $$('#pkList [data-pkk="label"]'); ins[ins.length - 1].focus(); });
+    $('#pkAdd').addEventListener('click', () => { pkDraft.push({ id: null, label: '', price: '' }); pkOpen.add(pkDraft.length - 1); renderPk(); const ins = $$('#pkList [data-pkk="label"]'); ins[ins.length - 1].focus(); });
     $('#pkList').addEventListener('input', e => {
       const t = e.target.closest('[data-pk]'); if (!t) return;
       pkDraft[+t.dataset.pk][t.dataset.pkk] = t.value;
@@ -2642,11 +2740,12 @@ window.NR_FIREBASE = {
       syncPkPrice();
     });
     $('#pkList').addEventListener('click', async e => {
-      const d = e.target.closest('[data-pkdel]'); if (d) { pkDraft.splice(+d.dataset.pkdel, 1); return renderPk(); }
+      const op = e.target.closest('[data-pkopen]'); if (op) { const n = +op.dataset.pkopen; pkOpen.has(n) ? pkOpen.delete(n) : pkOpen.add(n); return renderPk(); }
+      const d = e.target.closest('[data-pkdel]'); if (d) { const n = +d.dataset.pkdel; pkDraft.splice(n, 1); pkOpen = new Set([...pkOpen].filter(x => x !== n).map(x => x > n ? x - 1 : x)); return renderPk(); }
       const g = e.target.closest('[data-pkgrp]');
       if (g) { // toca para cambiar: automático → Diamantes → Recargas → Tarjetas y Pases → Pase de Nivel → automático
-        const k = pkDraft[+g.dataset.pkgrp], opts = [null, ...PKG_GROUPS];
-        k.group = opts[(opts.indexOf(k.group || null) + 1) % opts.length]; return renderPk();
+        const k = pkDraft[+g.dataset.pkgrp], opts = pkgGroupOpts();
+        const ix = opts.indexOf(k.group || null); k.group = opts[(ix < 0 ? 0 : ix + 1) % opts.length]; return renderPk();
       }
       const c = e.target.closest('[data-copick]');
       if (c) {
@@ -2654,6 +2753,32 @@ window.NR_FIREBASE = {
         coPicker(c.dataset.copk);
       }
     });
+
+    /* ---------- Formulario por pestañas y paquetes compactos ---------- */
+    var pkOpen = new Set(), pfTabCur = 'basic';
+    function pkShort(k) {
+      if (!k || !k.coId || !coCat) return '';
+      const c = coCat.find(x => x.product_id === k.coId); if (!c) return ' · <span style="color:#fda4af">⚠️ no está en Central</span>';
+      if (!(+k.price > 0)) return '';
+      const g = +k.price - +c.reseller_price;
+      return ` · <span style="color:${g <= 0 ? '#fda4af' : '#6ee7b7'}">${g <= 0 ? 'pierdes' : 'ganas'} $${Math.abs(g).toFixed(2)}</span>`;
+    }
+    function pfTab(t) {
+      if (t === 'co' && pfKind !== 'juego') t = 'basic';
+      pfTabCur = t;
+      $$('#productForm [data-pfp]').forEach(d => { d.style.display = d.dataset.pfp === t ? '' : 'none'; });
+      $$('#pfTabs [data-pftab]').forEach(b => { b.classList.toggle('on', b.dataset.pftab === t); if (b.dataset.pftab === t) try { b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (_) {} });
+      const bd = $('#pfBody'); if (bd) bd.scrollTop = 0;
+    }
+    function pfTabsSync() {
+      const co = $('#pfTabCo'), op = $('#pfTabOpts'); if (!co || !op) return;
+      co.style.display = pfKind === 'juego' ? '' : 'none';
+      const n = (typeof pkDraft !== 'undefined' ? pkDraft : []).filter(k => String(k.label || '').trim()).length;
+      op.innerHTML = pfKind === 'juego' ? `💎 Paquetes${n ? ` <span class="pf-tab-n">${n}</span>` : ''}` : '⚙️ Opciones';
+      if (pfTabCur === 'co' && pfKind !== 'juego') pfTab('basic');
+    }
+    $('#pfName').addEventListener('change', () => { if (pfKind === 'juego') renderPk(); });
+    $('#pfTabs').addEventListener('click', e => { const b = e.target.closest('[data-pftab]'); if (b) pfTab(b.dataset.pftab); });
 
     $('#pfTypes').addEventListener('click', e => {
       const b = e.target.closest('[data-pfcat]'); if (b) return setPfType(b.dataset.pfcat, true);
@@ -2678,12 +2803,12 @@ window.NR_FIREBASE = {
       $('#pfNeedsServer').checked = !!(p && (p.needsServer ?? /mobile\s*legends|mlbb/i.test(p.name || ''))); syncSrvSwitch();
       $('#pfInterna').checked = !!(p && p.interna); syncIntSwitch();
       setPfType($('#pfCat').value, false);
-      pkDraft = p && Array.isArray(p.packages) ? p.packages.map(k => ({ ...k })) : []; renderPk();
+      pkOpen = new Set(); pkDraft = p && Array.isArray(p.packages) ? p.packages.map(k => ({ ...k })) : []; renderPk();
       // Si el juego ya tiene paquetes vinculados, carga el catálogo para mostrar costo y ganancia
       if (!coCat && CLOUD && ((p && p.coId) || pkDraft.some(k => k.coId))) coLoadCatalog().then(() => { renderPk(); coChangesNote(); }).catch(() => {});
       pkIcon = (p && p.pkgIcon) || ''; renderPkIcon();
       coDraft = (p && p.coId) || ''; renderCoPf();
-      $('#pfError').classList.add('hidden');
+      $('#pfError').classList.add('hidden'); pfTab('basic');
       openModal('productModal'); setTimeout(() => $('#pfName').focus(), 50);
     }
     document.addEventListener('click', e => {
@@ -2698,12 +2823,12 @@ window.NR_FIREBASE = {
     bindForm($('#productForm'), () => {
       const cat0 = $('#pfCat').value;
       const pk = pfKind === 'juego' ? pkDraft.map(k => ({ id: k.id || null, label: String(k.label || '').trim(), price: +(+k.price || 0).toFixed(2), coId: k.coId || null, coCost: k.coId ? coCostNow(k.coId, k.coCost) : null, group: k.group || null, avail: k.avail || null, coRegion: k.coId ? ((coItem(k.coId) || {}).region || k.coRegion || null) : null })).filter(k => k.label || k.price > 0) : [];
-      if (pk.some(k => !k.label || !(k.price > 0))) { $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
+      if (pk.some(k => !k.label || !(k.price > 0))) { pkDraft.forEach((k, i) => { if (!String(k.label || '').trim() || !(+k.price > 0)) pkOpen.add(i); }); renderPk(); pfTab('opts'); $('#pfError').textContent = 'Cada paquete necesita una cantidad (ej. 100 Diamantes) y un precio mayor a 0.'; return $('#pfError').classList.remove('hidden'); }
       const usedK = new Set(pk.filter(k => k.id).map(k => k.id)); let nk = 1;
       pk.forEach(k => { if (!k.id) { while (usedK.has('K' + nk)) nk++; k.id = 'K' + nk; usedK.add(k.id); } });
       const name = $('#pfName').value.trim(), price = pk.length ? Math.min(...pk.map(k => k.price)) : parseFloat($('#pfPrice').value), stock = pfKind === 'juego' ? 9999 : parseInt($('#pfStock').value, 10);
       const err = $('#pfError');
-      const fail = m => { err.textContent = m; err.classList.remove('hidden'); };
+      const fail = m => { err.textContent = m; err.classList.remove('hidden'); pfTab('basic'); };
       if (name.length < 3) return fail('El nombre debe tener al menos 3 caracteres.');
       if (isNaN(price) || price < 0) return fail('Ingresa un precio válido.');
       if (isNaN(stock) || stock < 0) return fail('Ingresa un stock válido.');
@@ -2930,6 +3055,117 @@ window.NR_FIREBASE = {
       renderServices();
     });
 
+    // Club VIP quitado: si quedó encendido, se apaga para que la tienda no siga dando descuentos VIP
+    (function vipOff(n) {
+      try { const st = store.get('settings', null); if (!STAFF && st && st.vip && st.vip.on === true) { store.set('settings', { ...st, vip: { ...st.vip, on: false } }); toast('Apagué el Club VIP en la tienda'); return; } } catch (_) {}
+      if (n < 20) setTimeout(() => vipOff(n + 1), 4000);
+    })(0);
+    /* ---------- Pop-up al entrar a la tienda ---------- */
+    let ppDraft = null;
+    const ppGet = () => { const v = (store.get('settings', {}) || {}).popup; return v && typeof v === 'object' ? v : {}; };
+    function renderPopupCard() {
+      const box = $('#ppCard'); if (!box || STAFF) return;
+      if (!ppDraft) ppDraft = { on: false, img: '', btn: '', pid: '', freq: 'once', hideOpt: true, until: '', ...ppGet() };
+      const d = ppDraft, cur = ppGet(), dirty = JSON.stringify({ ...d, v: 0 }) !== JSON.stringify({ on: false, img: '', btn: '', pid: '', freq: 'once', hideOpt: true, until: '', ...cur, v: 0 });
+      const prods = products.filter(p => p.active);
+      const untilTxt = d.until ? new Date(+d.until).toISOString().slice(0, 10) : '';
+      box.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-3"><div><h3 class="font-semibold">🪧 Pop-up al entrar</h3><p class="mt-0.5 text-xs text-muted">Una imagen que le sale al cliente cuando abre la tienda, como un anuncio de oferta.</p></div>
+          <button type="button" id="ppOn" class="flex items-center gap-2 text-sm font-medium"><span class="switch ${d.on ? 'on' : ''}"></span>${d.on ? 'Encendido' : 'Apagado'}</button></div>
+        <div class="mt-4 grid gap-5 md:grid-cols-[220px_1fr]">
+          <div>
+            <div class="grid place-items-center overflow-hidden rounded-2xl border border-dashed border-white/15 bg-white/[.03]" style="aspect-ratio:4/5">${d.img ? `<img src="${d.img}" alt="" style="width:100%;height:100%;object-fit:contain">` : '<p class="p-4 text-center text-xs text-muted">Sin imagen.<br>Usa una vertical o cuadrada.</p>'}</div>
+            <div class="mt-2 flex gap-2"><label class="relative flex-1 cursor-pointer overflow-hidden rounded-lg border border-neon/40 px-3 py-2 text-center text-xs font-semibold text-neon">${d.img ? 'Cambiar imagen' : 'Subir imagen'}<input id="ppImg" type="file" accept="image/*" class="absolute inset-0 h-full w-full cursor-pointer opacity-0" /></label>${d.img ? '<button type="button" id="ppImgX" class="rounded-lg border border-white/10 px-3 py-2 text-xs text-muted">Quitar</button>' : ''}</div>
+          </div>
+          <div class="space-y-4">
+            <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Botón debajo de la imagen <span class="text-muted">(opcional)</span></span><input id="ppBtn" maxlength="30" value="${esc(d.btn || '')}" class="field" placeholder="Ej. Ver ofertas" /></label>
+            <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Al tocar la imagen o el botón, abrir</span><select id="ppPid" class="field"><option value="">Nada, solo cerrar</option>${prods.map(p => `<option value="${esc(p.id)}" ${p.id === d.pid ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+            <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">¿Cada cuánto le sale al cliente?</span><select id="ppFreq" class="field">
+              <option value="once" ${d.freq === 'once' ? 'selected' : ''}>Una sola vez</option><option value="day" ${d.freq === 'day' ? 'selected' : ''}>Una vez al día</option><option value="always" ${d.freq === 'always' ? 'selected' : ''}>Cada vez que entra</option></select></label>
+            <label class="flex cursor-pointer items-center gap-2 text-sm"><input id="ppHide" type="checkbox" ${d.hideOpt ? 'checked' : ''} /> Mostrar la casilla "No volver a mostrar"</label>
+            <label class="block text-sm"><span class="mb-1.5 block text-neutral-300">Se apaga solo el <span class="text-muted">(opcional)</span></span><input id="ppUntil" type="date" value="${untilTxt}" class="field" /></label>
+            ${d.until && +d.until < Date.now() ? '<p class="text-xs text-amber-300">Esa fecha ya pasó: el pop-up no se está mostrando.</p>' : ''}
+            <div class="flex flex-wrap gap-2"><button type="button" id="ppSave" class="btn-primary rounded-xl px-5 py-2.5 text-sm font-semibold">Guardar pop-up</button>${dirty ? '<span class="self-center text-xs text-amber-300">Tienes cambios sin guardar</span>' : ''}</div>
+          </div>
+        </div>`;
+    }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#ppCard')) return;
+      if (e.target.closest('#ppOn')) { ppDraft.on = !ppDraft.on; return renderPopupCard(); }
+      if (e.target.closest('#ppImgX')) { ppDraft.img = ''; return renderPopupCard(); }
+      if (e.target.closest('#ppSave')) {
+        if (ppDraft.on && !ppDraft.img) return toast('Sube una imagen antes de encender el pop-up', 'warn');
+        const old = ppGet(), st = store.get('settings', {}) || {};
+        const pp = { ...ppDraft, v: old.img !== ppDraft.img || !old.v ? Date.now() : old.v };   // imagen nueva: les vuelve a salir a todos
+        store.set('settings', { ...st, popup: pp }); ppDraft = { ...pp };
+        toast(pp.on ? 'Pop-up guardado y encendido' : 'Pop-up guardado (apagado)'); renderPopupCard();
+      }
+    });
+    document.addEventListener('change', async e => {
+      if (!e.target.closest('#ppCard')) return;
+      const t = e.target;
+      if (t.id === 'ppImg' && t.files && t.files[0]) {
+        try { toast('Procesando imagen…'); ppDraft.img = await resizeImage(t.files[0], 1000, 300000); renderPopupCard(); }
+        catch (er) { toast(er.message || 'No se pudo usar esa imagen', 'err'); }
+        return;
+      }
+      if (t.id === 'ppPid') ppDraft.pid = t.value;
+      if (t.id === 'ppFreq') ppDraft.freq = t.value;
+      if (t.id === 'ppHide') ppDraft.hideOpt = t.checked;
+      if (t.id === 'ppUntil') ppDraft.until = t.value ? Date.parse(t.value + 'T23:59:59') : '';
+      renderPopupCard();
+    });
+    document.addEventListener('input', e => { if (e.target.id === 'ppBtn' && ppDraft) ppDraft.btn = e.target.value; });
+
+    /* ---------- Tasas del día: BCV y paralelo (USDT) ---------- */
+    let rates = null, ratesAt = 0, ratesErr = '';
+    async function ratesLoad(force) {
+      if (!force && rates && Date.now() - ratesAt < 5 * 60e3) return renderRates();
+      renderRates(true);
+      try {
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+        const r = await fetch('https://ve.dolarapi.com/v1/dolares', { signal: ctl.signal, cache: 'no-store' }); clearTimeout(tm);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const list = await r.json(), get = f => (Array.isArray(list) ? list : []).find(x => x && x.fuente === f);
+        const o = get('oficial'), pa = get('paralelo');
+        if (!o && !pa) throw new Error('sin datos');
+        rates = { bcv: o ? +o.promedio : null, bcvAt: o && o.fechaActualizacion, par: pa ? +pa.promedio : null, parAt: pa && pa.fechaActualizacion }; ratesAt = Date.now(); ratesErr = '';
+      } catch (er) { ratesErr = er.name === 'AbortError' ? 'tardó demasiado' : (er.message || 'error'); }
+      renderRates();
+    }
+    function renderRates(loading) {
+      const box = $('#rateCard'); if (!box) return;
+      const fx = v => v ? 'Bs ' + (+v).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—';
+      const when = t => { const d = Date.parse(t || ''); return d ? new Date(d).toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''; };
+      const mine = +getSettings().rate || 0, gap = rates && rates.bcv && rates.par ? ((rates.par / rates.bcv - 1) * 100) : null;
+      const tile = (t, v, at, key, sub) => `<div class="rounded-xl border border-white/10 p-4" style="background:rgba(255,255,255,.02)"><p class="text-xs font-semibold uppercase tracking-widest text-muted">${t}</p>
+          <p class="mt-1 font-display text-2xl font-bold text-white">${fx(v)}</p><p class="text-[11px] text-muted">${sub}${at ? ' · ' + when(at) : ''}</p>
+          ${v ? `<button type="button" data-rateuse="${key}" class="mt-2 rounded-lg border border-neon/40 px-3 py-1.5 text-xs font-semibold text-neon">Usar como mi tasa</button>` : ''}</div>`;
+      box.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold">💱 Tasas de hoy</h3>
+          <button type="button" data-ratesrefresh class="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-neutral-300">${loading ? 'Cargando…' : '↻ Actualizar'}</button></div>
+        ${ratesErr && !rates ? `<p class="mt-3 text-sm text-rose-300">No pude traer las tasas (${esc(ratesErr)}). Revisa tu internet y toca Actualizar.</p>` : ''}
+        <div class="mt-3 grid gap-3 sm:grid-cols-3">
+          ${tile('Dólar BCV', rates && rates.bcv, rates && rates.bcvAt, 'bcv', 'Oficial del Banco Central')}
+          ${tile('Paralelo / USDT', rates && rates.par, rates && rates.parAt, 'par', 'Promedio del mercado (Binance P2P y otros)')}
+          <div class="rounded-xl border border-white/10 p-4" style="background:rgba(255,255,255,.02)"><p class="text-xs font-semibold uppercase tracking-widest text-muted">Tu tasa</p>
+            <p class="mt-1 font-display text-2xl font-bold text-neon">${fx(mine)}</p>
+            <p class="text-[11px] text-muted">${gap != null ? `Brecha BCV vs paralelo: ${gap.toFixed(1)}%` : ''}${mine && rates && rates.par ? `<br>Tu tasa está ${mine >= rates.par ? (((mine / rates.par) - 1) * 100).toFixed(1) + '% sobre' : (((1 - mine / rates.par)) * 100).toFixed(1) + '% bajo'} el paralelo` : ''}</p></div>
+        </div>
+        <p class="mt-3 text-[11px] text-muted">Fuente: ve.dolarapi.com. Se actualiza sola cada 10 minutos mientras esta sección está abierta. "Usar como mi tasa" solo la pone arriba: revisa y toca Guardar para que cambien los precios.</p>`;
+    }
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-ratesrefresh]')) return ratesLoad(true);
+      const u = e.target.closest('[data-rateuse]'); if (!u || !rates) return;
+      const v = u.dataset.rateuse === 'bcv' ? rates.bcv : rates.par; if (!v) return;
+      monDraft.rate = +(+v).toFixed(2); $('#monRate').value = monDraft.rate; monRefreshCells();
+      toast('Tasa puesta en Bs ' + monDraft.rate.toFixed(2) + '. Revisa y guarda para aplicarla');
+    });
+    setInterval(() => { const sec = document.querySelector('[data-panel="monitor"]'); if (sec && !sec.classList.contains('hidden') && !document.hidden) ratesLoad(true); }, 10 * 60e3);
+    var omSecState = { id: null, open: {} };
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[data-ommore]')) return;
+      const d = $('#omBody details[data-sec="more"]'); if (!d) return;
+      d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
     function openOrder(id) {
       const o = orders.find(x => x.id === id); if (!o) return;
       if (applyRenewals(o)) saveOrders();
@@ -2959,8 +3195,55 @@ window.NR_FIREBASE = {
           <button data-setstatus="Rechazado" data-oid="${esc(o.id)}" class="mt-2 block rounded-lg border border-amber-500/40 px-3 py-1.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25">Aceptar cancelación</button></div>` : '';
       const blHit = blMatch(o), blBox = blHit ? `<div class="mb-4 rounded-2xl border border-rose-500/50 bg-rose-500/15 px-4 py-3 text-sm text-rose-200">⛔ <b>Este cliente está en tu lista negra</b> (${esc(blHit.v)}): ${esc(blHit.note || 'sin motivo')}. Revisa muy bien antes de aprobar.</div>` : '';
       const byBox = o.by ? `<p class="mb-4 rounded-xl border border-white/10 px-4 py-2.5 text-xs text-muted">👤 Último cambio: <b class="text-white">${esc(o.by)}</b>${o.byAt ? ' · ' + new Date(o.byAt).toLocaleString('es', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</p>` : '';
-      $('#omBody').innerHTML = `${byBox}${oMetaBox(o)}${blBox}${cancelBox}${capBox}${dupBox}${o.priceAlert ? `<div class="mb-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">⚠️ ${esc(o.priceAlert)}. Revisa este pedido antes de entregarlo.</div>` : ''}
-        <div class="grid gap-4 sm:grid-cols-2">
+      // Secciones plegables: si vuelves a dibujar el mismo pedido, se respeta lo que abriste o cerraste
+      const keep = omSecState.id === o.id && $('#orderModal').classList.contains('flex');
+      if (keep) $$('#omBody details[data-sec]').forEach(d => { omSecState.open[d.dataset.sec] = d.open; }); else omSecState = { id: o.id, open: {} };
+      const sec = (key, title, inner, open, extra = '') => inner ? `<details class="om-sec" data-sec="${key}"${(omSecState.open[key] ?? open) ? ' open' : ''}><summary>${title}${extra}<i class="om-chev">▾</i></summary><div class="om-sec-b">${inner}</div></details>` : '';
+      const omCp = (v, what) => `<button type="button" data-cp="${esc(v)}" data-cpwhat="${esc(what)}" class="om-cp" aria-label="Copiar ${esc(what)}">${CP_ICON}</button>`;
+      const ids = o.items.filter(i => i.playerId).map(i => splitPlayerId(i.playerId));
+      const sumBox = `<div class="om-sum">
+          <div class="flex items-center gap-3">${avatar(u, 'h-10 w-10')}<div class="min-w-0 flex-1"><p class="truncate font-semibold">${esc(u.name || o.client)} ${u.vip ? vipBadge(u.vip) : ''}</p><p class="truncate text-xs text-muted">${esc(o.phone || o.userEmail || '')}</p></div>
+            ${digits ? `<a href="https://wa.me/${digits}?text=${encodeURIComponent(`Hola ${u.name || ''}, te escribimos de ${getSettings().name} sobre tu pedido ${o.id}.`)}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp" class="grid shrink-0 place-items-center rounded-xl border border-emerald-500/40 text-emerald-300" style="width:40px;height:40px"><i data-lucide="message-circle" class="h-5 w-5"></i></a>` : ''}</div>
+          <div class="mt-3 space-y-1">${o.items.map(i => `<p class="flex justify-between gap-3 text-sm"><span class="min-w-0">${esc(i.name)} <span class="text-muted">×${i.qty}</span></span><b class="shrink-0">${money(i.price * i.qty)}</b></p>`).join('')}</div>
+          ${ids.map(d => `<div class="om-ids"><span>ID</span><b>${esc(d.id)}</b>${omCp(d.id, 'ID')}${d.server ? `<span>${esc(d.label)}</span><b>${esc(d.server)}</b>${omCp(d.server, d.label)}` : ''}</div>`).join('')}
+          <div class="om-kv">
+            <div><span>Total</span><b>${money(o.amount)}</b>${o.amountBs ? `<small>${esc(o.amountBs)}</small>` : ''}</div>
+            <div><span>Método</span><b>${METHODS[o.method] || '—'}</b></div>
+            <div><span>Fecha</span><b>${fmtDate(o.date)}</b></div>
+            ${o.ref ? `<div class="om-wide"><span>Referencia</span><div class="flex items-center gap-2"><b class="font-mono">${esc(o.ref)}</b>${omCp(o.ref, 'referencia')}</div></div>` : ''}
+          </div></div>`;
+      const capHtml = `${o.capture ? `<div class="mt-4"><p class="mb-2 text-xs uppercase tracking-widest text-muted">Capture del pago (toca para ampliar)</p>
+          <button data-img="${o.capture === '@' ? '@' + esc(o.id) : o.capture}" class="block w-full overflow-hidden rounded-2xl border border-white/10 bg-black/40">${o.capture === '@' ? `<img data-capload="${esc(o.id)}" alt="Capture" class="mx-auto max-h-72 min-h-[120px] object-contain"><p data-caploading class="py-10 text-center text-xs text-muted">Cargando capture…</p>` : `<img src="${o.capture}" alt="Capture" class="mx-auto max-h-72 object-contain">`}</button></div>`
+          : o.captureVia === 'whatsapp' ? `<div class="mt-4 flex items-center gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm"><span class="text-2xl">📷</span><div><p class="font-semibold text-emerald-300">El cliente envía el capture por WhatsApp</p><p class="text-xs text-muted">Búscalo en tu chat con el código ${esc(o.id)} antes de aprobar.</p></div></div>`
+          : o.captureRemoved ? '<p class="mt-4 text-xs text-muted">📷 El capture se borró para liberar espacio (el pedido ya estaba revisado).</p>' : ''}`;
+      const needItems = o.items.some(i => i.login || i.giftValue || i.tickets || i.renew || isStream(i));
+      const meta = STAFF ? '' : oMetaBox(o).replace('class="mb-4 rounded-2xl border border-white/10 p-4" style="background:rgba(255,255,255,.02)"', 'class=""');
+      const primary = actions.filter(a => a.includes('btn-primary') || a.includes('data-deliver="') || (o.status === 'Pendiente' && a.includes('data-setstatus="Rechazado"')));
+      const more = actions.filter(a => !primary.includes(a));
+      $('#omStat').innerHTML = statusBadge(o.status);
+      $('#omBody').innerHTML = `${blBox}${cancelBox}${capBox}${dupBox}${o.priceAlert ? `<div class="mb-4 rounded-2xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">⚠️ ${esc(o.priceAlert)}. Revisa este pedido antes de entregarlo.</div>` : ''}
+        <div class="om-grid">
+          <div>
+            ${sumBox}
+            ${capHtml.trim() ? sec('cap', '📷 Capture del pago', capHtml, o.status === 'Pendiente') : ''}
+          </div>
+          <div>
+            <div id="omCo"></div>
+            ${sec('items', '🎮 Productos y entrega', `<ul class="space-y-2">${o.items.map(i => `
+            <li class="text-sm">
+              <div class="min-w-0"><p class="flex items-start justify-between gap-3 font-medium"><span>${esc(i.name)} <span class="text-muted">×${i.qty}</span></span><span class="shrink-0 font-semibold">${money(i.price * i.qty)}</span></p>${i.tickets ? `<p class="mt-1 text-xs">🎟️ ${i.tickets.map(t => `<span class="font-mono font-semibold text-neon">#${esc(t)}</span>`).join(' ')}</p>` : ''}${i.playerId ? idBox(i.playerId) : ''}${i.login ? (i.login.mode === 'gift' ? '<p class="mt-1 inline-flex rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/30">🎁 Quiere recibir una gift card</p>' : `<div class="mt-1.5 rounded-lg border border-amber-400/30 bg-amber-400/5 p-2 text-xs leading-relaxed"><p class="font-semibold text-amber-300">🔐 Recarga interna</p><p>📧 <span class="select-all font-mono">${esc(i.login.email || '')}</span></p>${i.login.pass ? `<p>🔑 <span class="select-all font-mono">${esc(i.login.pass)}</span></p>` : '<p class="text-muted">🔑 Contraseña borrada por seguridad</p>'}</div>`) : ''}
+                ${i.renew ? (() => { const sv = svOfRenew(i); return `<p class="mt-1 inline-flex rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">🔁 Renovación${sv ? ' · vence ' + fmtDay(sv.end) : ''} · mismos datos</p>`; })() : ''}
+                ${isStream(i) ? (i.delivery && i.delivery.length ? i.delivery.map((d, k) => `<div class="mt-1.5 rounded-lg border border-neon/30 bg-neon/5 p-2 text-xs leading-relaxed">${i.delivery.length > 1 ? `<p class="font-semibold text-neon">Cuenta ${k + 1}</p>` : ''}<p>📧 <span class="select-all font-mono">${esc(d.email)}</span></p><p>🔒 <span class="select-all font-mono">${esc(d.pass)}</span></p>${d.profile ? `<p>👤 Perfil: ${esc(d.profile)}${d.pin ? ' · PIN ' + esc(d.pin) : ''}</p>` : d.pin ? `<p>PIN ${esc(d.pin)}</p>` : ''}${d.note ? `<p class="text-muted">📝 ${esc(d.note)}</p>` : ''}</div>`).join('') : o.status === 'Pagado' ? '<p class="mt-1 text-xs text-amber-300">🔑 Falta entregar los datos de acceso.</p>' : '') : ''}
+                ${i.giftValue ? (i.giftCodes && i.giftCodes.length ? i.giftCodes.map(code => { const c = giftByCode(code) || {}; return `<p class="mt-1 text-xs">🎁 <span class="select-all font-mono font-semibold ${c.status === 'Disponible' ? 'text-neon' : 'text-muted line-through'}">${esc(code)}</span> <span class="ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${GIFT_STATUS[c.status] || ''}">${esc(c.status || '')}</span></p>`; }).join('') : '<p class="mt-1 text-xs text-amber-300">🎁 El código se generará al aprobar el pago.</p>') : ''}</div>
+            </li>`).join('')}
+          </ul>`, needItems)}
+            ${(() => {
+          const rs = store.get('reports', []).filter(r => r.orderId === o.id);
+          const sv = store.get('services', []).filter(x => x.orderId === o.id);
+          return (sv.length ? `<div class="mt-4 rounded-2xl border border-white/10 p-4"><p class="mb-2 text-xs uppercase tracking-widest text-muted">Vencimiento</p>${sv.map(x => `<p class="text-sm">📅 ${esc(x.product)}: ${fmtDay(x.start)} → <b>${fmtDay(x.end)}</b> <span class="ml-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${svState(x).cls}">${svState(x).label}</span></p>`).join('')}<button data-view="vencimientos" data-close="orderModal" class="mt-2 text-xs font-semibold text-neon hover:underline">Editar fechas en Vencimientos →</button></div>` : '')
+            + (rs.length ? `<div class="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4"><p class="mb-2 text-xs uppercase tracking-widest text-amber-300">⚠️ Reportes del cliente</p>${rs.map(r => `<div class="border-t border-white/5 py-2 first:border-0 first:pt-0"><p class="text-sm font-semibold">${esc(r.problem)} <span class="font-normal text-muted">· ${esc(r.product)}</span></p>${r.details ? `<p class="text-xs text-neutral-300">${esc(r.details)}</p>` : ''}<p class="text-[11px] text-muted">${fmtDate(r.date)}</p></div>`).join('')}</div>` : '');
+        })()}
+            ${sec('pay', '👤 Cliente y pago', `<div class="grid gap-4 sm:grid-cols-2">
           <div class="rounded-2xl border border-white/10 p-4">
             <p class="text-xs uppercase tracking-widest text-muted">Cliente</p>
             <div class="mt-3 flex items-center gap-3">${avatar(u, 'h-11 w-11')}<div class="min-w-0"><p class="font-semibold">${esc(u.name || o.client)} ${u.vip ? vipBadge(u.vip) : ''}</p><p class="truncate text-xs text-muted">${esc(o.userEmail || '')}</p><p class="text-xs text-muted">${esc(o.phone || '')}</p></div></div>
@@ -2976,31 +3259,16 @@ window.NR_FIREBASE = {
             ${row('Fecha', fmtDate(o.date))}
             ${row('Estado', statusBadge(o.status))}
           </div>
-        </div>
-        <div class="mt-4 rounded-2xl border border-white/10 p-4">
-          <p class="mb-2 text-xs uppercase tracking-widest text-muted">Productos</p>
-          <ul class="space-y-2">${o.items.map(i => `
-            <li class="text-sm">
-              <div class="min-w-0"><p class="flex items-start justify-between gap-3 font-medium"><span>${esc(i.name)} <span class="text-muted">×${i.qty}</span></span><span class="shrink-0 font-semibold">${money(i.price * i.qty)}</span></p>${i.tickets ? `<p class="mt-1 text-xs">🎟️ ${i.tickets.map(t => `<span class="font-mono font-semibold text-neon">#${esc(t)}</span>`).join(' ')}</p>` : ''}${i.playerId ? idBox(i.playerId) : ''}${i.login ? (i.login.mode === 'gift' ? '<p class="mt-1 inline-flex rounded-full bg-amber-400/15 px-2 py-0.5 text-[11px] font-semibold text-amber-300 ring-1 ring-amber-400/30">🎁 Quiere recibir una gift card</p>' : `<div class="mt-1.5 rounded-lg border border-amber-400/30 bg-amber-400/5 p-2 text-xs leading-relaxed"><p class="font-semibold text-amber-300">🔐 Recarga interna</p><p>📧 <span class="select-all font-mono">${esc(i.login.email || '')}</span></p>${i.login.pass ? `<p>🔑 <span class="select-all font-mono">${esc(i.login.pass)}</span></p>` : '<p class="text-muted">🔑 Contraseña borrada por seguridad</p>'}</div>`) : ''}
-                ${i.renew ? (() => { const sv = svOfRenew(i); return `<p class="mt-1 inline-flex rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">🔁 Renovación${sv ? ' · vence ' + fmtDay(sv.end) : ''} · mismos datos</p>`; })() : ''}
-                ${isStream(i) ? (i.delivery && i.delivery.length ? i.delivery.map((d, k) => `<div class="mt-1.5 rounded-lg border border-neon/30 bg-neon/5 p-2 text-xs leading-relaxed">${i.delivery.length > 1 ? `<p class="font-semibold text-neon">Cuenta ${k + 1}</p>` : ''}<p>📧 <span class="select-all font-mono">${esc(d.email)}</span></p><p>🔒 <span class="select-all font-mono">${esc(d.pass)}</span></p>${d.profile ? `<p>👤 Perfil: ${esc(d.profile)}${d.pin ? ' · PIN ' + esc(d.pin) : ''}</p>` : d.pin ? `<p>PIN ${esc(d.pin)}</p>` : ''}${d.note ? `<p class="text-muted">📝 ${esc(d.note)}</p>` : ''}</div>`).join('') : o.status === 'Pagado' ? '<p class="mt-1 text-xs text-amber-300">🔑 Falta entregar los datos de acceso.</p>' : '') : ''}
-                ${i.giftValue ? (i.giftCodes && i.giftCodes.length ? i.giftCodes.map(code => { const c = giftByCode(code) || {}; return `<p class="mt-1 text-xs">🎁 <span class="select-all font-mono font-semibold ${c.status === 'Disponible' ? 'text-neon' : 'text-muted line-through'}">${esc(code)}</span> <span class="ml-1 rounded px-1.5 py-0.5 text-[10px] font-semibold ring-1 ${GIFT_STATUS[c.status] || ''}">${esc(c.status || '')}</span></p>`; }).join('') : '<p class="mt-1 text-xs text-amber-300">🎁 El código se generará al aprobar el pago.</p>') : ''}</div>
-            </li>`).join('')}
-          </ul>
-        </div>
-        ${o.capture ? `<div class="mt-4"><p class="mb-2 text-xs uppercase tracking-widest text-muted">Capture del pago (toca para ampliar)</p>
-          <button data-img="${o.capture === '@' ? '@' + esc(o.id) : o.capture}" class="block w-full overflow-hidden rounded-2xl border border-white/10 bg-black/40">${o.capture === '@' ? `<img data-capload="${esc(o.id)}" alt="Capture" class="mx-auto max-h-72 min-h-[120px] object-contain"><p data-caploading class="py-10 text-center text-xs text-muted">Cargando capture…</p>` : `<img src="${o.capture}" alt="Capture" class="mx-auto max-h-72 object-contain">`}</button></div>`
-          : o.captureVia === 'whatsapp' ? `<div class="mt-4 flex items-center gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-sm"><span class="text-2xl">📷</span><div><p class="font-semibold text-emerald-300">El cliente envía el capture por WhatsApp</p><p class="text-xs text-muted">Búscalo en tu chat con el código ${esc(o.id)} antes de aprobar.</p></div></div>`
-          : o.captureRemoved ? '<p class="mt-4 text-xs text-muted">📷 El capture se borró para liberar espacio (el pedido ya estaba revisado).</p>' : ''}
-        ${(() => {
-          const rs = store.get('reports', []).filter(r => r.orderId === o.id);
-          const sv = store.get('services', []).filter(x => x.orderId === o.id);
-          return (sv.length ? `<div class="mt-4 rounded-2xl border border-white/10 p-4"><p class="mb-2 text-xs uppercase tracking-widest text-muted">Vencimiento</p>${sv.map(x => `<p class="text-sm">📅 ${esc(x.product)}: ${fmtDay(x.start)} → <b>${fmtDay(x.end)}</b> <span class="ml-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${svState(x).cls}">${svState(x).label}</span></p>`).join('')}<button data-view="vencimientos" data-close="orderModal" class="mt-2 text-xs font-semibold text-neon hover:underline">Editar fechas en Vencimientos →</button></div>` : '')
-            + (rs.length ? `<div class="mt-4 rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4"><p class="mb-2 text-xs uppercase tracking-widest text-amber-300">⚠️ Reportes del cliente</p>${rs.map(r => `<div class="border-t border-white/5 py-2 first:border-0 first:pt-0"><p class="text-sm font-semibold">${esc(r.problem)} <span class="font-normal text-muted">· ${esc(r.product)}</span></p>${r.details ? `<p class="text-xs text-neutral-300">${esc(r.details)}</p>` : ''}<p class="text-[11px] text-muted">${fmtDate(r.date)}</p></div>`).join('')}</div>` : '');
-        })()}
-        <div id="omCo"></div>
-        ${qrHTML(o)}
-        ${actions.length ? `<div class="mt-6 flex flex-wrap gap-2">${actions.join('')}</div>` : ''}`;
+        </div>`, false)}
+            ${sec('notes', '🔒 Notas privadas', meta, !!(oMeta(o.id) || {}).n)}
+            ${sec('qr', '💬 Respuestas rápidas', qrHTML(o).replace('class="mt-4 rounded-2xl border border-white/10 p-4"', 'class=""'), false)}
+            ${sec('more', '⋯ Más acciones', more.length ? `<div class="flex flex-wrap gap-2">${more.join('')}</div>` : '', false)}
+            ${byBox.replace('mb-4', 'mt-3')}
+          </div>
+        </div>`;
+      const ft = $('#omFoot');
+      ft.innerHTML = `<div class="om-foot"><span id="omFootCo" style="display:contents"></span>${primary.join('')}${more.length ? `<button type="button" data-ommore class="om-more rounded-xl border border-white/10 px-4 py-2.5 text-lg font-semibold text-neutral-300" aria-label="Más acciones" title="Más acciones">⋯</button>` : ''}</div>`;
+      ft.style.display = primary.length ? '' : 'none';
       openModal('orderModal'); icons(); coOrderBox(o);
       const capImg = $('#omBody [data-capload]');
       if (capImg) getCapture(capImg.dataset.capload).then(src => { if (src) { capImg.src = src; const l = $('#omBody [data-caploading]'); if (l) l.remove(); } else { const l = $('#omBody [data-caploading]'); if (l) l.textContent = 'No se encontró el capture.'; } });
@@ -3233,6 +3501,14 @@ window.NR_FIREBASE = {
         : paid ? `<p class="text-muted">El pago está aprobado. Al despachar se compra en Central One con tu saldo.</p><button data-codispatch="${esc(o.id)}" class="btn-primary mt-3 rounded-lg px-4 py-2 text-xs font-semibold"><i class="co-ic" aria-hidden="true"></i> Despachar con Central One</button>`
         : `<p class="text-muted">Se podrá despachar cuando apruebes el pago.</p>`}
         ${note ? `<p class="mt-2 text-xs ${note.err ? 'text-rose-300' : 'text-emerald-300'}">${esc(note.t)}</p>` : ''}</div>`;
+      // El botón de Central también va en la barra fija de abajo
+      const fc = $('#omFootCo'), ft = $('#omFoot');
+      if (fc && ft) {
+        const go = paid && !(c && c.id) ? `<button data-codispatch="${esc(o.id)}" class="btn-primary rounded-xl px-4 py-2.5 text-sm font-semibold"><i class="co-ic" aria-hidden="true"></i> Despachar con Central</button>`
+          : paid && c && c.id && coCanRetry(c) ? `<button data-codispatch="${esc(o.id)}" data-retry="1" class="rounded-xl border border-amber-400/40 px-4 py-2.5 text-sm font-semibold text-amber-300">Reintentar en Central</button>` : '';
+        fc.innerHTML = go;
+        if (go) ft.style.display = '';
+      }
     }
     document.addEventListener('click', async e => {
       const fx = e.target.closest('[data-cofixid]');
@@ -3580,7 +3856,7 @@ window.NR_FIREBASE = {
     function coRegionWarn() {
       const regs = (typeof pkDraft !== 'undefined' ? pkDraft : []).filter(k => k.coId).map(k => { const c = coItem(k.coId); return c ? (c.region || '—') : (k.coRegion || ''); }).filter(Boolean);
       const u = [...new Set(regs)]; if (u.length < 2) return '';
-      return `<li class="rounded-lg px-3 py-2 text-[11px]" style="border:1px solid rgba(251,191,36,.4);color:#fcd34d">🌎 Este juego tiene paquetes de distintas regiones de Central: <b>${u.map(esc).join(' · ')}</b>. Revisa que todos sean de la región de tus clientes, o la recarga puede fallar.</li>`;
+      return `<li class="pk-wide rounded-lg px-3 py-2 text-[11px]" style="border:1px solid rgba(251,191,36,.4);color:#fcd34d">🌎 Este juego tiene paquetes de distintas regiones de Central: <b>${u.map(esc).join(' · ')}</b>. Revisa que todos sean de la región de tus clientes, o la recarga puede fallar.</li>`;
     }
     // (4) Cuándo fijó Central el precio actual
     function coPriceAge(id) { const c = coItem(id); return c && c.price_updated_at ? coAgo(c.price_updated_at) : ''; }
